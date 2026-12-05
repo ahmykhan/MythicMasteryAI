@@ -2,7 +2,26 @@
   const STORAGE_KEY = "ai_lab_mastery_v1";
 
   let state = loadState();
-  let currentView = state.lastView || { type: "home" };
+  function parseInitialRoute() {
+    try {
+      const qs = new URLSearchParams((typeof location !== "undefined" && location.search) || "");
+      const view = qs.get("view");
+      const id = qs.get("id");
+      const tab = qs.get("tab") || "learn";
+      if (view === "lab" || view === "bridge") {
+        const list = view === "bridge" ? window.BRIDGE_LESSONS : window.LAB_MODULES;
+        if (id && Array.isArray(list) && list.some((m) => m.id === id)) {
+          return { type: view, id, tab, exIdx: 0 };
+        }
+      }
+      if (view === "exam-sim" || view === "cheatsheet" || view === "tutor" || view === "paste-lab" || view === "home") {
+        return { type: view, simIdx: 0 };
+      }
+    } catch (e) {}
+    return null;
+  }
+  const initialRoute = parseInitialRoute();
+  let currentView = initialRoute || state.lastView || { type: "home" };
   let runnerInfo = { online: false, packages: {} };
   let examTimer = { running: false, seconds: 25 * 60, intervalId: null };
   let lastRunError = "";
@@ -449,14 +468,26 @@
     }).join("");
 
     const labsNav = document.getElementById("labsNav");
-    labsNav.innerHTML = window.LAB_MODULES.map((m) => {
-      const active = currentView.type === "lab" && currentView.id === m.id ? "active" : "";
-      const parts = countModuleParts(m.id);
+    const labGroups = [
+      { title: "Labs 1–8.1 • Python, Search, HC, GA, Prep", test: (id) => /^lab-[1-8]/.test(id) },
+      { title: "Mid Exam & Fall 2026 Quizzes", test: (id) => /^(mid-exam|quiz-)/.test(id) },
+      { title: "Labs 10–14 • ML, XAI, CNN & Clustering", test: (id) => /^lab-1[0-4]/.test(id) }
+    ];
+    labsNav.innerHTML = labGroups.map((grp) => {
+      const items = window.LAB_MODULES.filter((m) => grp.test(m.id));
+      if (!items.length) return "";
       return `
-        <button class="nav-item ${active}" data-nav="lab:${m.id}">
-          <span class="nav-item-text">${esc(m.badge.split("•")[0].trim())}: ${esc(m.title)}</span>
-          <span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>
-        </button>
+        <div class="nav-sub-label">${esc(grp.title)}</div>
+        ${items.map((m) => {
+          const active = currentView.type === "lab" && currentView.id === m.id ? "active" : "";
+          const parts = countModuleParts(m.id);
+          return `
+            <button class="nav-item ${active}" data-nav="lab:${m.id}">
+              <span class="nav-item-text">${esc(m.badge.split("•")[0].trim())}: ${esc(m.title)}</span>
+              <span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>
+            </button>
+          `;
+        }).join("")}
       `;
     }).join("");
 
@@ -1422,7 +1453,102 @@ AL-2002 CONTEXT:
 
   /* ==================== FULL-LENGTH CODE EXAM TAB ==================== */
   function getSyntheticHelper(exId) {
+    const studentPerfSynth = `# Synthetic Student Performance dataset (runnable offline without Kaggle!):
+import numpy as np, pandas as pd
+np.random.seed(42)
+n = 120
+pd.DataFrame({
+    "student_id": range(1, n + 1),
+    "name": [f"Student {i}" for i in range(1, n + 1)],
+    "age": np.random.randint(18, 26, n),
+    "gender": np.random.choice(["Male", "Female"], n),
+    "quiz1_marks": np.random.randint(35, 101, n),
+    "quiz2_marks": np.random.randint(35, 101, n),
+    "quiz3_marks": np.random.randint(35, 101, n),
+    "total_assignments": 10,
+    "assignments_submitted": np.random.randint(3, 11, n),
+    "midterm_marks": np.random.randint(30, 101, n),
+    "final_marks": np.random.randint(30, 101, n),
+    "previous_gpa": np.round(np.random.uniform(2.0, 4.0, n), 2),
+    "total_lectures": 40,
+    "lectures_attended": np.random.randint(20, 41, n),
+    "total_lab_sessions": 14,
+    "labs_attended": np.random.randint(6, 15, n),
+}).to_csv("student_performance.csv", index=False)
+`;
+    const irisSynth = `# Synthetic/local Iris.csv generated from sklearn:
+from sklearn.datasets import load_iris
+d = load_iris(as_frame=True)
+df = d.frame.copy()
+df.columns = ["SepalLength", "SepalWidth", "PetalLength", "PetalWidth", "Species"]
+df["Species"] = df["Species"].map(dict(enumerate(d.target_names)))
+df.to_csv("Iris.csv", index=False)
+`;
+    const titanicSynth = `# Synthetic Titanic train.csv (runnable offline without Kaggle!):
+import numpy as np, pandas as pd
+np.random.seed(42)
+n = 200
+pd.DataFrame({
+    "PassengerId": range(1, n + 1),
+    "Survived": np.random.randint(0, 2, n),
+    "Pclass": np.random.choice([1, 2, 3], n),
+    "Name": [f"Passenger {i}" for i in range(1, n + 1)],
+    "Sex": np.random.choice(["male", "female"], n),
+    "Age": np.where(np.random.rand(n) < 0.12, np.nan, np.round(np.random.uniform(1, 75, n), 1)),
+    "SibSp": np.random.randint(0, 4, n),
+    "Parch": np.random.randint(0, 3, n),
+    "Fare": np.round(np.random.exponential(35, n) + 5, 2),
+    "Embarked": np.where(np.random.rand(n) < 0.04, None, np.random.choice(["S", "C", "Q"], n)),
+    "Cabin": np.where(np.random.rand(n) < 0.78, None, np.random.choice(["C85", "E46", "B28"], n)),
+}).to_csv("train.csv", index=False)
+`;
+    const loanSynth = `# Synthetic Loan Approval dataset (runnable offline without Kaggle!):
+import numpy as np, pandas as pd
+np.random.seed(42)
+n = 300
+pd.DataFrame({
+    "Loan_ID": [f"LP{i:04d}" for i in range(1, n + 1)],
+    "Gender": np.random.choice(["Male", "Female", None], n, p=[0.7, 0.25, 0.05]),
+    "Married": np.random.choice(["Yes", "No", None], n, p=[0.6, 0.35, 0.05]),
+    "Dependents": np.random.choice(["0", "1", "2", "3+"], n),
+    "Education": np.random.choice(["Graduate", "Not Graduate"], n),
+    "Self_Employed": np.random.choice(["Yes", "No", None], n, p=[0.15, 0.8, 0.05]),
+    "ApplicantIncome": np.where(np.random.rand(n) < 0.05, np.nan, np.random.randint(1500, 25000, n)),
+    "CoapplicantIncome": np.random.randint(0, 10000, n),
+    "LoanAmount": np.where(np.random.rand(n) < 0.08, np.nan, np.round(np.random.uniform(20, 650, n), 1)),
+    "Loan_Amount_Term": np.random.choice([180.0, 360.0, None], n, p=[0.15, 0.8, 0.05]),
+    "Credit_History": np.random.choice([0.0, 1.0, None], n, p=[0.2, 0.75, 0.05]),
+    "Property_Area": np.random.choice(["Urban", "Semiurban", "Rural"], n),
+    "Loan_Status": np.random.choice(["Y", "N"], n, p=[0.68, 0.32]),
+}).to_csv("loan_data.csv", index=False)
+`;
+    const xraySynth = `# Synthetic chest_xray/ folder with tiny RGB PNGs (runnable offline!):
+import os, numpy as np, matplotlib.image as mpimg
+np.random.seed(42)
+for split, per_cls in [("train", 12), ("val", 4), ("test", 6)]:
+    for cls, base_val in [("NORMAL", 0.35), ("PNEUMONIA", 0.72)]:
+        d = os.path.join("chest_xray", split, cls)
+        os.makedirs(d, exist_ok=True)
+        for i in range(per_cls):
+            arr = np.clip(np.random.normal(base_val, 0.15, (64, 64, 3)), 0, 1)
+            mpimg.imsave(os.path.join(d, f"{cls.lower()}_{i}.png"), arr)
+`;
     const map = {
+      "lab2-q1": studentPerfSynth,
+      "quiz1-q1": studentPerfSynth,
+      "lab2-q2": irisSynth,
+      "quiz1-q2": irisSynth,
+      "lab8-q1": titanicSynth,
+      "lab8-q2": titanicSynth,
+      "lab8-q3": titanicSynth,
+      "lab81-q1": titanicSynth,
+      "lab81-q2": titanicSynth,
+      "quiz2-q1": loanSynth,
+      "quiz2-q2": loanSynth,
+      "quiz2-q3": loanSynth,
+      "quiz3-q1": xraySynth,
+      "quiz3-q2": xraySynth,
+      "quiz3-q3": xraySynth,
       "lab10-q1": `# Synthetic Diabetes dataset (runnable offline without Kaggle!):
 import numpy as np, pandas as pd
 np.random.seed(42)
@@ -2437,12 +2563,21 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
     const allExercises = [];
     window.LAB_MODULES.forEach((lab) => {
       lab.exercises.forEach((ex) => {
-        allExercises.push({ labId: lab.id, labBadge: lab.badge.split("•")[0].trim(), ex });
+        const group = /^lab-(10|11|12|13|14)/.test(lab.id)
+          ? "later"
+          : /^(mid-exam|quiz-)/.test(lab.id)
+            ? "exams"
+            : "early";
+        allExercises.push({ labId: lab.id, labBadge: lab.badge.split("•")[0].trim(), group, ex });
       });
     });
 
-    const pickedIdx = currentView.simIdx || 0;
+    const pickedIdx = Math.min(currentView.simIdx || 0, Math.max(0, allExercises.length - 1));
     const item = allExercises[pickedIdx];
+    const simFilter = currentView.simGroup || "all";
+    const visibleItems = allExercises
+      .map((it, idx) => ({ it, idx }))
+      .filter(({ it }) => simFilter === "all" || it.group === simFilter);
 
     const fmtTime = (s) => {
       const m = String(Math.floor(s / 60)).padStart(2, "0");
@@ -2454,7 +2589,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       <div class="module-header">
         <div class="badge-row">
           <span class="badge">Final Exam Full-Code Simulator</span>
-          <span class="badge teal">${allExercises.length} Official Exam Questions (Labs 10–14)</span>
+          <span class="badge teal">${allExercises.length} Official Exam Questions (Labs 1–14, Mid &amp; Quizzes)</span>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
@@ -2470,8 +2605,18 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
         </div>
       </div>
 
+      <div class="goal-row" style="margin-bottom:12px;">
+        <span>Filter</span>
+        ${[
+          ["all", `All (${allExercises.length})`],
+          ["early", "Labs 1–8.1"],
+          ["exams", "Mid & Quizzes 1–3"],
+          ["later", "Labs 10–14"]
+        ].map(([k, lbl]) => `<button class="chip ${simFilter === k ? "active" : ""}" data-sim-group="${k}">${lbl}</button>`).join("")}
+      </div>
+
       <div class="ex-pills">
-        ${allExercises.map((it, idx) => `
+        ${visibleItems.map(({ it, idx }) => `
           <button class="ex-pill ${idx === pickedIdx ? "active" : ""}" data-sim="${idx}">
             ${esc(it.labBadge)} • ${esc(it.ex.title.split(":")[0])}
           </button>
@@ -2479,6 +2624,14 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       </div>
       <div id="simMount"></div>
     `;
+
+    ws.querySelectorAll("[data-sim-group]").forEach((b) => {
+      b.onclick = () => {
+        currentView.simGroup = b.getAttribute("data-sim-group");
+        saveState();
+        renderExamSimView();
+      };
+    });
 
     ws.querySelectorAll("[data-sim]").forEach((b) => {
       b.onclick = () => {
@@ -2526,10 +2679,22 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
     const ws = document.getElementById("workspace");
     ws.innerHTML = `
       <div class="module-header">
-        <div class="badge-row"><span class="badge">Quick Reference</span><span class="badge teal">Labs 10 – 14 Exam Sheet</span></div>
+        <div class="badge-row"><span class="badge">Quick Reference</span><span class="badge teal">Complete AL-2002 Exam Sheet</span></div>
         <h1 class="module-title">Final Exam Survival Cheat Sheet</h1>
-        <p class="module-sub">Review this 10 minutes before your exam: the Universal 6-Step Skeleton, Output/Loss Matrix, and Top 5 Traps.</p>
+        <p class="module-sub">Review this 10 minutes before your exam: Labs 1–8.1 &amp; Mid Quick Reference, Universal 6-Step Skeleton, Output/Loss Matrix, and Top 5 Traps.</p>
       </div>
+
+      ${Array.isArray(cs.classicalMatrix) ? `
+      <div class="card">
+        <h3>Labs 1–8.1, Search, Game Playing, GA &amp; Preprocessing Quick Reference</h3>
+        <table class="data-table">
+          <thead><tr><th>Topic / Lab</th><th>Core Pattern</th><th>Exam Gotcha</th></tr></thead>
+          <tbody>
+            ${cs.classicalMatrix.map((r) => `<tr><td><strong>${esc(r[0])}</strong></td><td><code class="inline">${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      ` : ""}
 
       <div class="card">
         <h3>1. Universal 6-Step Exam Script Skeleton</h3>
@@ -2696,6 +2861,57 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
         </div>
       ` : ""}
 
+      <div class="card" id="homeCatalogCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h3 style="margin:0;">All Labs, Mid Exam &amp; Quizzes <span class="muted-count">${window.LAB_MODULES.length + window.BRIDGE_LESSONS.length} modules</span></h3>
+        </div>
+        <div class="tabs" id="homeCatalogTabs" style="margin-bottom:14px;">
+          ${[
+            ["all", `All (${window.LAB_MODULES.length + window.BRIDGE_LESSONS.length})`],
+            ["early", `Labs 1–8.1 (${window.LAB_MODULES.filter((m) => /^lab-[1-8]/.test(m.id)).length})`],
+            ["exams", `Mid & Quizzes (${window.LAB_MODULES.filter((m) => /^(mid-exam|quiz-)/.test(m.id)).length})`],
+            ["later", `Labs 10–14 (${window.LAB_MODULES.filter((m) => /^lab-1[0-4]/.test(m.id)).length})`],
+            ["bridge", `Bridge (${window.BRIDGE_LESSONS.length})`]
+          ].map(([k, lbl]) => {
+            const activeTab = currentView.homeTab || "all";
+            return `<button class="tab-btn ${activeTab === k ? "active" : ""}" data-home-tab="${k}">${lbl}</button>`;
+          }).join("")}
+        </div>
+        <div class="catalog-grid">
+          ${(() => {
+            const activeTab = currentView.homeTab || "all";
+            const bridgeItems = window.BRIDGE_LESSONS.map((m) => ({ type: "bridge", group: "bridge", mod: m }));
+            const labItems = window.LAB_MODULES.map((m) => ({
+              type: "lab",
+              group: /^(mid-exam|quiz-)/.test(m.id) ? "exams" : /^lab-1[0-4]/.test(m.id) ? "later" : "early",
+              mod: m
+            }));
+            const combined = [...labItems, ...bridgeItems].filter((it) => activeTab === "all" || it.group === activeTab);
+            return combined.map(({ type, mod }) => {
+              const parts = countModuleParts(mod.id);
+              const exCount = (mod.exercises || []).length;
+              const badgeTxt = (mod.badge || (type === "bridge" ? "Bridge" : mod.id)).split("•")[0].trim();
+              return `
+                <div class="catalog-card">
+                  <div class="catalog-top">
+                    <span class="badge ${type === "lab" && /^(mid-exam|quiz-)/.test(mod.id) ? "teal" : ""}">${esc(badgeTxt)}</span>
+                    <span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>
+                  </div>
+                  <h4 class="catalog-title">${esc(mod.title)}</h4>
+                  <p class="catalog-sub">${esc(mod.subtitle || "")}</p>
+                  <div class="catalog-actions">
+                    <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:learn">Learn</button>
+                    <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:quiz">Quiz (${(mod.quiz || []).length})</button>
+                    <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:drill">Drill</button>
+                    <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:code">Code (${exCount})</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+          })()}
+        </div>
+      </div>
+
       <div class="card">
         <h3>Achievements <span class="muted-count">${unlocked}/${ACHIEVEMENTS.length}</span></h3>
         <div class="ach-grid">
@@ -2758,6 +2974,19 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
         saveState();
         renderHomeView();
         refreshHud();
+      };
+    });
+    ws.querySelectorAll("[data-home-tab]").forEach((b) => {
+      b.onclick = () => {
+        currentView.homeTab = b.getAttribute("data-home-tab");
+        saveState();
+        renderHomeView();
+      };
+    });
+    ws.querySelectorAll("[data-open-mod]").forEach((b) => {
+      b.onclick = () => {
+        const [type, id, tab] = b.getAttribute("data-open-mod").split(":");
+        goView({ type, id, tab: tab || "learn", exIdx: 0 });
       };
     });
     ws.querySelectorAll("[data-quick]").forEach((b) => {
@@ -2968,7 +3197,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
           <button class="onboard-choice" data-onboard="python">
             <span class="onboard-choice-icon">🚀</span>
             <strong>I know Python</strong>
-            <small>Jump straight into Lab 10 and learn the ML libraries as you go.</small>
+            <small>Jump straight into the labs (Labs 1–14, Mid Exam &amp; Fall 2026 Quizzes).</small>
           </button>
           <button class="onboard-choice" data-onboard="exam">
             <span class="onboard-choice-icon">⏱️</span>
@@ -3009,6 +3238,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
   }
 
   function maybeShowOnboarding() {
+    if (initialRoute) return;
     if (state.onboarded) return;
     if (totalCompletedParts() > 0 || (state.llmChat || []).length) {
       state.onboarded = true;

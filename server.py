@@ -109,6 +109,10 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        super().end_headers()
+
     def log_message(self, format, *args):
         pass
 
@@ -376,8 +380,9 @@ if __name__ == "__main__":
             port = int(sys.argv[1])
         except ValueError:
             pass
-    with ReusableTCPServer(("127.0.0.1", port), LabTrainerHandler) as httpd:
-        print(f"AI Lab Trainer running at http://127.0.0.1:{port}/")
+    with ReusableTCPServer(("0.0.0.0", port), LabTrainerHandler) as httpd:
+        print(f"MythicMastery AI running at http://0.0.0.0:{port}/  (landing page)")
+        print(f"Lab studio (app) at http://0.0.0.0:{port}/app.html")
         print("Press Ctrl+C to stop.")
         try:
             httpd.serve_forever()
