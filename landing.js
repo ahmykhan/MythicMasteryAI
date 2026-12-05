@@ -11,13 +11,15 @@
 
   var burger = document.getElementById("navBurger");
   var links = document.getElementById("navLinks");
-  burger.addEventListener("click", function () {
-    var open = links.classList.toggle("open");
-    burger.setAttribute("aria-expanded", String(open));
-  });
-  links.addEventListener("click", function (e) {
-    if (e.target.tagName === "A") { links.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }
-  });
+  if (burger && links) {
+    burger.addEventListener("click", function () {
+      var open = links.classList.toggle("open");
+      burger.setAttribute("aria-expanded", String(open));
+    });
+    links.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") { links.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }
+    });
+  }
 
   /* ---------- reveal on scroll ---------- */
   var revealEls = document.querySelectorAll(".reveal");
@@ -32,24 +34,12 @@
     revealEls.forEach(function (el) { io.observe(el); });
   }
 
-  /* ---------- marquee (campuses) ---------- */
-  var campuses = ["MIT", "IIT Bombay", "NUS", "ETH Zürich", "UC Berkeley", "University of Toronto", "TU Munich", "KAIST", "Oxford", "Stanford"];
-  var capSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5ZM6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/></svg>';
-  var track = document.getElementById("marqueeTrack");
-  if (track) {
-    var html = "";
-    for (var r = 0; r < 2; r++) {
-      campuses.forEach(function (c) { html += '<span class="marquee-item">' + capSvg + c + "</span>"; });
-    }
-    track.innerHTML = html;
-  }
-
-  /* ---------- count-up stats ---------- */
+  /* ---------- count-up factual inventory counters ---------- */
   function countUp(el) {
     var target = parseFloat(el.getAttribute("data-count"));
     var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
-    if (reduced) { el.textContent = target.toFixed(decimals); return; }
-    var start = null, dur = 1600;
+    if (reduced || isNaN(target)) { el.textContent = isNaN(target) ? el.textContent : target.toFixed(decimals); return; }
+    var start = null, dur = 1100;
     function step(ts) {
       if (!start) start = ts;
       var p = Math.min((ts - start) / dur, 1);
@@ -98,118 +88,103 @@
       ctx.clearRect(0, 0, W, H);
       var cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.34;
       var cosA = Math.cos(t), sinA = Math.sin(t);
-      var proj = pts.map(function (p) {
-        var x = p.x * cosA - p.z * sinA, z = p.x * sinA + p.z * cosA, y = p.y;
-        return { x: cx + x * R, y: cy + y * R, z: z, c: p.c, r: p.r, tw: p.tw };
-      });
-      /* links between near neighbours */
-      ctx.lineWidth = 0.6;
-      for (var i = 0; i < proj.length; i++) {
-        for (var j = i + 1; j < proj.length; j++) {
-          var a = proj[i], b = proj[j];
-          var dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
-          if (d2 < 5200) {
-            ctx.strokeStyle = "rgba(251,146,60," + (0.14 * (1 - d2 / 5200)).toFixed(3) + ")";
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          }
-        }
-      }
-      proj.sort(function (a, b) { return a.z - b.z; });
-      proj.forEach(function (p) {
-        var depth = (p.z + 1) / 2;
-        var tw = reduced ? 1 : 0.65 + 0.35 * Math.sin(t * 6 + p.tw);
-        ctx.globalAlpha = 0.25 + depth * 0.75;
+      var cosB = Math.cos(t * 0.55), sinB = Math.sin(t * 0.55);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var x1 = p.x * cosA - p.z * sinA;
+        var z1 = p.x * sinA + p.z * cosA;
+        var y2 = p.y * cosB - z1 * sinB;
+        var z2 = p.y * sinB + z1 * cosB;
+        var persp = 2.6 / (2.6 - z2);
+        var sx = cx + x1 * R * persp, sy = cy + y2 * R * persp;
+        var depth = (z2 + 1) * 0.5;
+        var tw = 0.7 + 0.3 * Math.sin(t * 4 + p.tw);
+        ctx.globalAlpha = (0.14 + depth * 0.68) * tw;
         ctx.fillStyle = p.c;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + depth * 0.7) * tw, 0, Math.PI * 2); ctx.fill();
-        if (depth > 0.82) {
-          ctx.globalAlpha = 0.25;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2); ctx.fill();
-        }
-      });
-      ctx.globalAlpha = 1;
-      if (running) raf = requestAnimationFrame(draw);
+        ctx.beginPath();
+        ctx.arc(sx, sy, p.r * persp, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (running && !reduced) raf = requestAnimationFrame(draw);
     }
-    function start() { if (!running && !reduced) { running = true; raf = requestAnimationFrame(draw); } }
-    function stop() { running = false; if (raf) cancelAnimationFrame(raf); }
     resize();
-    if (reduced) { draw(); return; }
     window.addEventListener("resize", resize);
+    if (reduced) { draw(); return; }
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? start() : stop(); }); }, { threshold: 0.05 }).observe(canvas);
-    } else { start(); }
+      new IntersectionObserver(function (entries) {
+        running = entries[0].isIntersecting;
+        if (running && !raf) draw();
+        if (!running && raf) { cancelAnimationFrame(raf); raf = null; }
+      }).observe(canvas);
+    } else {
+      running = true; draw();
+    }
   }
   document.querySelectorAll("[data-sphere]").forEach(initSphere);
 
-  /* ---------- hero console tilt (desktop only) ---------- */
-  var consoleCard = document.getElementById("consoleCard");
-  if (consoleCard && !reduced && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
-    var hero = document.querySelector(".hero");
-    hero.addEventListener("mousemove", function (e) {
-      var r = consoleCard.getBoundingClientRect();
-      var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
-      var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-      consoleCard.style.transform = "perspective(1100px) rotateY(" + (dx * 5).toFixed(2) + "deg) rotateX(" + (-dy * 5).toFixed(2) + "deg)";
+  /* ---------- hero console subtle tilt ---------- */
+  var card = document.getElementById("consoleCard");
+  if (card && !reduced && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+    card.addEventListener("mousemove", function (e) {
+      var r = card.getBoundingClientRect();
+      var dx = (e.clientX - r.left) / r.width - 0.5;
+      var dy = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = "perspective(1100px) rotateY(" + (dx * 5) + "deg) rotateX(" + (-dy * 4) + "deg)";
     });
-    hero.addEventListener("mouseleave", function () { consoleCard.style.transform = ""; });
+    card.addEventListener("mouseleave", function () { card.style.transform = ""; });
   }
 
   /* ---------- showcase environments ---------- */
   var ENV = {
     notebook: {
-      url: "mythicmastery.ai/lab/notebook",
+      url: "app.html?view=lab&id=mid-exam&tab=paper",
       html:
         '<div class="code-cells">' +
-          '<div class="code-cell"><span class="cell-num">[1]</span><div><pre><span class="kw">from</span> mythic.datasets <span class="kw">import</span> cifar10\ntrain, test = cifar10(normalize=<span class="num">True</span>)\n<span class="fn">print</span>(train.shape) <span class="cm"># (50000, 3, 32, 32)</span></pre></div><span class="cell-status ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span></div>' +
-          '<div class="code-cell"><span class="cell-num">[2]</span><div><pre><span class="kw">class</span> <span class="fn">SmallCNN</span>(nn.Module):\n    <span class="kw">def</span> <span class="fn">__init__</span>(self):\n        self.conv1 = nn.<span class="fn">Conv2d</span>(<span class="num">3</span>, <span class="num">32</span>, <span class="num">3</span>, padding=<span class="num">1</span>)\n        self.conv2 = nn.<span class="fn">Conv2d</span>(<span class="num">32</span>, <span class="num">64</span>, <span class="num">3</span>, padding=<span class="num">1</span>)\n        self.head  = nn.<span class="fn">Linear</span>(<span class="num">64</span> * <span class="num">8</span> * <span class="num">8</span>, <span class="num">10</span>)</pre></div><span class="cell-status ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span></div>' +
-          '<div class="code-cell"><span class="cell-num">[3]</span><div><pre>trainer = <span class="fn">Trainer</span>(model, lr=<span class="num">3e-4</span>, epochs=<span class="num">30</span>)\ntrainer.<span class="fn">fit</span>(train, val=test, schedule=<span class="st">"cosine"</span>)</pre></div><span class="cell-status run"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span></div>' +
-          '<div class="checkpoint"><strong>Checkpoint 3 of 5 passed</strong><span>Nice &mdash; you beat the baseline. Next up: why does cosine annealing help?</span><span class="cp-meta">val_acc 0.942 &ge; 0.90</span></div>' +
+          '<div class="code-cell"><span class="cell-num">Q1</span><div><pre><span class="cm"># Mid Exam Q1 (25 marks) — QoS A* Routing</span>\nMinimize total energy from S to T subject to:\n  latency &lt;= max_latency AND min_bw &gt;= req_bw\nSkip B blocked nodes and K blocked edges.</pre></div><span class="cell-status ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span></div>' +
+          '<div class="code-cell"><span class="cell-num">WHY</span><div><pre><span class="cm"># Step-by-step walkthrough attached</span>\n1. Node 3 is blocked -> skips 1-&gt;3-&gt;5 immediately.\n2. Valid path 1-&gt;2-&gt;4-&gt;5 has energy 7, lat 8, bw 10.</pre></div><span class="cell-status ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span></div>' +
+          '<div class="checkpoint"><strong>Original Paper + Guide</strong><span>Read exact requirements, sample I/O, and page-linked PDF before coding.</span><span class="cp-meta">PDF p.164</span></div>' +
         "</div>" +
         '<div class="side-panel">' +
-          '<div class="panel-box"><h5>SAMPLE BATCH</h5><div class="tiles">' +
-            '<i style="background:linear-gradient(135deg,#38bdf8,#2563eb)"></i><i style="background:linear-gradient(135deg,#34d399,#059669)"></i><i style="background:linear-gradient(135deg,#fb923c,#ea580c)"></i><i style="background:linear-gradient(135deg,#fb7185,#e11d48)"></i>' +
-            '<i style="background:linear-gradient(135deg,#94a3b8,#475569)"></i><i style="background:linear-gradient(135deg,#a3e635,#65a30d)"></i><i style="background:linear-gradient(135deg,#a78bfa,#7c3aed)"></i><i style="background:linear-gradient(135deg,#fbbf24,#d97706)"></i>' +
-          '</div><p class="tiles-cap">plane &middot; ship &middot; cat &middot; frog &middot; ...</p></div>' +
-          '<div class="panel-box"><h5>LAB PROGRESS</h5><div class="seg-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p class="prog-line"><strong>72%</strong> &middot; ~8 min left</p></div>' +
-          '<div class="hint-box"><h5><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/></svg>HINT AVAILABLE</h5>Ask the mentor about receptive fields.</div>' +
+          '<div class="panel-box"><h5>INCLUDED PAPERS</h5><p class="prog-line">Labs 1&ndash;8.1, Mid Exam, Quizzes 1&ndash;3 &amp; Labs 10&ndash;14</p></div>' +
+          '<div class="panel-box"><h5>MODULE FLOW</h5><div class="seg-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><p class="prog-line">Learn &rarr; Paper &rarr; Quiz &rarr; Drill &rarr; Code</p></div>' +
+          '<div class="hint-box"><h5>OPEN PDF MANUAL</h5>Link directly to the exact page in the merged PDF.</div>' +
         "</div>"
     },
     studio: {
-      url: "mythicmastery.ai/lab/studio",
+      url: "app.html?view=lab&id=lab-4&tab=code",
       html:
         '<div class="code-cells">' +
-          '<div class="studio-grid">' +
-            '<div class="studio-card"><h5>Conv Block A</h5><p>3&rarr;32 channels, 3&times;3, ReLU</p><div class="mini-bar"><i style="--w:64%"></i></div></div>' +
-            '<div class="studio-card"><h5>Conv Block B</h5><p>32&rarr;64 channels, max-pool</p><div class="mini-bar"><i style="--w:81%"></i></div></div>' +
-            '<div class="studio-card"><h5>Head</h5><p>Flatten &rarr; Linear(4096, 10)</p><div class="mini-bar"><i style="--w:94%"></i></div></div>' +
-          "</div>" +
-          '<div class="checkpoint"><strong>Variant B wins</strong><span>+2.1% val_acc after swapping in cosine LR. Keep it?</span><span class="cp-meta">params 1.2M</span></div>' +
+          '<div class="code-cell"><span class="cell-num">[1]</span><div><pre><span class="kw">import</span> heapq\n<span class="kw">def</span> <span class="fn">astar</span>(grid, start, goal):\n    h = <span class="kw">lambda</span> r, c: <span class="fn">abs</span>(r-goal[<span class="num">0</span>]) + <span class="fn">abs</span>(c-goal[<span class="num">1</span>])\n    pq = [(<span class="fn">h</span>(*start), <span class="num">0</span>, start)]</pre></div><span class="cell-status ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span></div>' +
+          '<div class="code-cell"><span class="cell-num">[2]</span><div><pre><span class="cm"># Local /api/run stdout:</span>\nTotal Path Cost: <span class="num">8</span>\nA* expanded <span class="num">14</span> nodes; GBFS expanded <span class="num">9</span> nodes.</pre></div><span class="cell-status run"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span></div>' +
+          '<div class="checkpoint"><strong>Exam Rubric Passed</strong><span>Manhattan heuristic, priority queue, parent tracking, and path verified.</span><span class="cp-meta">local python</span></div>' +
         "</div>" +
         '<div class="side-panel">' +
-          '<div class="panel-box"><h5>COMPARE</h5><p class="prog-line">A: 92.1% &middot; <strong>B: 94.2%</strong> &middot; C: 91.7%</p></div>' +
-          '<div class="panel-box"><h5>GPU</h5><p class="prog-line"><strong>A100</strong> &middot; 24 GB &middot; 0.4s/step</p></div>' +
-          '<div class="hint-box"><h5><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/></svg>TRY THIS</h5>Replace max-pool with stride-2 conv.</div>' +
+          '<div class="panel-box"><h5>OFFLINE DATA</h5><p class="prog-line">One-click synthetic CSVs &amp; X-ray PNGs for dataset labs</p></div>' +
+          '<div class="panel-box"><h5>PLOTS</h5><p class="prog-line">Matplotlib charts render directly below your output</p></div>' +
+          '<div class="hint-box"><h5>EXAM MODE</h5>Toggle off blueprint hints and race the 25-minute timer.</div>' +
         "</div>"
     },
     arena: {
-      url: "mythicmastery.ai/lab/arena",
+      url: "app.html?view=tutor",
       html:
         '<div class="code-cells">' +
           '<div class="arena-grid">' +
-            '<div class="arena-card winner"><h5>PROMPT A &middot; SPECIFIC</h5>&ldquo;Explain backprop to a C++ student using arrays and pointers, then quiz me.&rdquo;<p class="score">&#10003; wins &middot; 87% of votes</p></div>' +
-            '<div class="arena-card"><h5>PROMPT B &middot; VAGUE</h5>&ldquo;Explain backprop.&rdquo;<p class="score" style="color:var(--ink-400)">13% of votes</p></div>' +
+            '<div class="arena-card winner"><h5>SOCRATIC AI TUTOR</h5>&ldquo;Why did your validation accuracy stay at 50%? Check whether you leaked X_test into StandardScaler or skipped sigmoid thresholding.&rdquo;<p class="score">Free preset or own API key</p></div>' +
+            '<div class="arena-card"><h5>PASTE ANY LAB / .DOCX</h5>&ldquo;Upload or paste a manual &rarr; extracts tasks, suggests prerequisites, or generates a custom study module.&rdquo;<p class="score" style="color:var(--ink-400)">Runs in browser</p></div>' +
           "</div>" +
-          '<div class="checkpoint"><strong>Lesson logged</strong><span>Specificity + role + output format = 3&times; better answers.</span><span class="cp-meta">+40 XP</span></div>' +
+          '<div class="checkpoint"><strong>No hidden subscription</strong><span>Runs via local server proxy or directly from your browser in static mode.</span><span class="cp-meta">$0</span></div>' +
         "</div>" +
         '<div class="side-panel">' +
-          '<div class="panel-box"><h5>ARENA RANK</h5><p class="prog-line">You: <strong>#3</strong> this week &middot; 1,240 pts</p></div>' +
-          '<div class="panel-box"><h5>STREAK</h5><p class="prog-line"><strong>6 days</strong> of daily prompts</p></div>' +
-          '<div class="hint-box"><h5><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/></svg>MENTOR SAYS</h5>Ask for the exam trap, not just the definition.</div>' +
+          '<div class="panel-box"><h5>PROVIDERS</h5><p class="prog-line">Free no-key preset, OpenRouter, Groq, Ollama, LM Studio</p></div>' +
+          '<div class="panel-box"><h5>REVIEW CODE</h5><p class="prog-line">Sends traceback or draft to get structured feedback</p></div>' +
+          '<div class="hint-box"><h5>PRIVACY</h5>Any API key you enter stays in your own browser localStorage.</div>' +
         "</div>"
     }
   };
   var envBody = document.getElementById("envBody");
   var envUrl = document.getElementById("envUrl");
   function setEnv(key) {
+    if (!envBody || !envUrl || !ENV[key]) return;
     envBody.innerHTML = ENV[key].html;
     envUrl.textContent = ENV[key].url;
     document.querySelectorAll(".env-item").forEach(function (b) {
@@ -226,7 +201,7 @@
   /* ---------- landing curriculum tabs ---------- */
   var CURRICULUM = {
     early: [
-      { id: "L01", name: "Python Basics, Slicing (§8.1) & Menu App", tag: "4 tasks", cls: "tag-green", href: "app.html?view=lab&id=lab-1" },
+      { id: "L01", name: "Python Basics, Slicing (Part 8.1) & Menu App", tag: "4 tasks", cls: "tag-green", href: "app.html?view=lab&id=lab-1" },
       { id: "L02", name: "NumPy, Pandas EDA & Matplotlib Charts", tag: "2 tasks", cls: "tag-green", href: "app.html?view=lab&id=lab-2" },
       { id: "L03", name: "Blind Search: BFS, DFS, UCS & IDS", tag: "3 tasks", cls: "tag-amber", href: "app.html?view=lab&id=lab-3" },
       { id: "L04", name: "Informed Search: GBFS & A* on Grids", tag: "2 tasks", cls: "tag-amber", href: "app.html?view=lab&id=lab-4" },
@@ -284,94 +259,33 @@
   });
   setCurriculum("early");
 
-  /* ---------- testimonials ---------- */
-  var QUOTES = [
-    { text: "\u201CI\u2019d watched twenty hours of ML videos and still couldn\u2019t train a model. Two weekends on MythicMastery and I had a working X-ray classifier deployed with a link in my r\u00e9sum\u00e9. The difference is doing.\u201D", name: "Priya Sharma", role: "CS sophomore \u00b7 IIT Delhi", av: "PS", cls: "av-1" },
-    { text: "\u201CI came from C++ and thought Python was \u2018just scripting\u2019. The bridge lessons rewired how I think about arrays \u2014 by Lab 13 I was writing PyTorch loops I\u2019d only ever read about.\u201D", name: "Aarav Rao", role: "EE junior \u00b7 NUS", av: "AR", cls: "av-2" },
-    { text: "\u201CThe exam simulator is brutal in the best way. 25 minutes, no blueprint, rubric grading. My actual final felt like a rerun of a lab I\u2019d already passed.\u201D", name: "Mei Kwan", role: "Data Science \u00b7 University of Toronto", av: "MK", cls: "av-3" }
-  ];
-  var qi = 0, qTimer = null;
-  var qText = document.getElementById("quoteText"), qName = document.getElementById("quoteName"),
-      qRole = document.getElementById("quoteRole"), qAv = document.getElementById("quoteAv"),
-      qDots = document.getElementById("quoteDots");
-  QUOTES.forEach(function (_, i) {
-    var d = document.createElement("button");
-    d.setAttribute("aria-label", "Show story " + (i + 1));
-    d.addEventListener("click", function () { showQuote(i); restartQuotes(); });
-    qDots.appendChild(d);
-  });
-  function showQuote(i) {
-    qi = (i + QUOTES.length) % QUOTES.length;
-    qText.classList.add("swap");
-    setTimeout(function () {
-      qText.textContent = QUOTES[qi].text;
-      qName.textContent = QUOTES[qi].name;
-      qRole.textContent = QUOTES[qi].role;
-      qAv.textContent = QUOTES[qi].av;
-      qAv.className = "av lg " + QUOTES[qi].cls;
-      qDots.querySelectorAll("button").forEach(function (d, j) { d.classList.toggle("on", j === qi); });
-      qText.classList.remove("swap");
-    }, 320);
-  }
-  function restartQuotes() { if (qTimer) clearInterval(qTimer); if (!reduced) qTimer = setInterval(function () { showQuote(qi + 1); }, 7000); }
-  document.getElementById("quotePrev").addEventListener("click", function () { showQuote(qi - 1); restartQuotes(); });
-  document.getElementById("quoteNext").addEventListener("click", function () { showQuote(qi + 1); restartQuotes(); });
-  qDots.querySelectorAll("button")[0].classList.add("on");
-  restartQuotes();
-
-  /* ---------- pricing toggle ---------- */
-  var billM = document.getElementById("billMonthly"), billY = document.getElementById("billYearly");
-  var proPrice = document.getElementById("proPrice"), proNote = document.getElementById("proNote"), campusPrice = document.getElementById("campusPrice");
-  function setBilling(yearly) {
-    billY.classList.toggle("on", yearly); billM.classList.toggle("on", !yearly);
-    billY.setAttribute("aria-pressed", String(yearly)); billM.setAttribute("aria-pressed", String(!yearly));
-    proPrice.textContent = yearly ? "$9" : "$12";
-    proNote.textContent = yearly ? "Billed $108 yearly \u00b7 7-day free trial" : "Billed monthly \u00b7 cancel anytime";
-    campusPrice.textContent = yearly ? "$4" : "$5";
-  }
-  billM.addEventListener("click", function () { setBilling(false); });
-  billY.addEventListener("click", function () { setBilling(true); });
-
-  /* ---------- FAQ accordion ---------- */
+  /* ---------- FAQ accordion (honest facts only) ---------- */
   var FAQS = [
-    { q: "Do I need coding experience to start?", a: "No. The Foundations track starts with Python basics and teaches everything through short, graded labs. If you can write a for-loop you\u2019re ahead of schedule; if you can\u2019t, you will be by the end of week one." },
-    { q: "Is there really a free GPU included?", a: "Yes \u2014 every plan includes free GPU hours each month, and your first labs run on our shared cloud GPUs with PyTorch preinstalled. On the free Explorer plan you get 2 GPU hours a month, which is plenty for the starter labs. Running locally with start-app.bat? Your own Python does the work instead." },
-    { q: "How is this different from YouTube or a MOOC?", a: "Videos tell you what a CNN is; here you train one in your first month and get graded on the code. Every module is Learn \u2192 Quiz \u2192 Drill \u2192 Write Full Code, so you can\u2019t finish a lab without actually writing the thing. That\u2019s why our learners retain 3\u00d7 more at 30 days." },
-    { q: "How much time does it take each week?", a: "About 3\u20135 hours a week keeps you on the ten-week path \u2014 roughly three 20-minute labs plus a challenge. Labs are built to fit between classes, and your streak and daily goal keep the pace honest without burning you out." },
-    { q: "Will the AI mentor just give me the answers?", a: "No \u2014 it\u2019s built to teach, not tell. It explains the why, points at the broken line, and asks you a question before showing a fix. It works out of the box with the free no-key preset, and you can add your own API key in AI Settings for unlimited, longer answers." },
-    { q: "Are the certificates recognised by employers?", a: "Every certificate links to the graded labs and deployed projects behind it \u2014 recruiters can open your portfolio page and run your models. It\u2019s proof of skill, not proof of attendance, which is exactly why hiring managers trust it." },
-    { q: "Can my club or university use MythicMastery?", a: "Yes. Campus plans add instructor dashboards, private cohorts, custom labs and LMS integration (Canvas, Moodle). Pilot programs start free for AI clubs \u2014 talk to us and we\u2019ll set your cohort up in a day." }
+    { q: "Do I need prior Python or AI experience?", a: "No. Stage 0 includes 7 quick Bridge lessons translating C++ intuition (variables, slicing, tuples, classes, NumPy, Pandas, and loops) straight into Python before you start Labs 1\u201314." },
+    { q: "Are the original lab manuals, quizzes, and mid exam attached?", a: "Yes. Every lab, Fall 2026 quiz, and the mid exam includes a dedicated Question Paper & Guide tab with the verbatim tasks, sample input/output, step-by-step reasoning, and direct deep links to the exact page in the bundled PDF manual." },
+    { q: "Does this use cloud GPUs or run locally?", a: "There are no cloud GPUs on the site. Pure-Python labs (Labs 1, 3\u20137, Mid Exam) execute directly via your local Python server (server.py), while ML/DL labs (Labs 2, 8, Quizzes, Labs 10\u201314) run locally once numpy, pandas, matplotlib, scikit-learn, and PyTorch/TensorFlow are installed. Rubric checks, quizzes, drills, and synthetic helper snippets work everywhere, even offline." },
+    { q: "Is everything really free? Will anything move behind a paywall?", a: "Everything is 100% free and open source under github.com/ahmykhan/MythicMasteryAI. Our goal is to keep high-quality AI study tools accessible to every student without subscriptions, paywalls, or accounts." },
+    { q: "How does the AI Tutor work without an account?", a: "A shared free no-key preset works out of the box from your browser (rate-limited). If you want faster or longer responses, open AI Settings and supply your own OpenRouter, Groq, Ollama, or LM Studio key \u2014 stored only in your browser." },
+    { q: "Can I contribute fixes, extra explanations, or new labs?", a: "Yes! Visit https://github.com/ahmykhan/MythicMasteryAI to open a Pull Request or Issue. Contributions that clarify tricky questions, fix edge cases, or expand the study notes are always welcome." }
   ];
   var faqList = document.getElementById("faqList");
   var plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-  FAQS.forEach(function (f, i) {
-    var item = document.createElement("div");
-    item.className = "faq-item" + (i === 0 ? " open" : "");
-    item.innerHTML =
-      '<button class="faq-q" aria-expanded="' + (i === 0) + '">' + f.q + '<span class="faq-ico">' + plusSvg + "</span></button>" +
-      '<div class="faq-a"><div class="faq-a-inner"><p>' + f.a + "</p></div></div>";
-    item.querySelector(".faq-q").addEventListener("click", function () {
-      var wasOpen = item.classList.contains("open");
-      faqList.querySelectorAll(".faq-item").forEach(function (o) { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
-      if (!wasOpen) { item.classList.add("open"); item.querySelector(".faq-q").setAttribute("aria-expanded", "true"); }
+  if (faqList) {
+    FAQS.forEach(function (f, i) {
+      var item = document.createElement("div");
+      item.className = "faq-item" + (i === 0 ? " open" : "");
+      item.innerHTML =
+        '<button class="faq-q" aria-expanded="' + (i === 0) + '">' + f.q + '<span class="faq-ico">' + plusSvg + "</span></button>" +
+        '<div class="faq-a"><div class="faq-a-inner"><p>' + f.a + "</p></div></div>";
+      item.querySelector(".faq-q").addEventListener("click", function () {
+        var wasOpen = item.classList.contains("open");
+        faqList.querySelectorAll(".faq-item").forEach(function (o) { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+        if (!wasOpen) { item.classList.add("open"); item.querySelector(".faq-q").setAttribute("aria-expanded", "true"); }
+      });
+      faqList.appendChild(item);
     });
-    faqList.appendChild(item);
-  });
-
-  /* ---------- CTA form + toast ---------- */
-  var toast = document.getElementById("toast"), toastTimer = null;
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add("show");
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
   }
-  document.getElementById("ctaForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = document.getElementById("ctaEmail").value.trim();
-    showToast("Welcome to the forge, " + email + " \u2014 opening your first lab\u2026");
-    setTimeout(function () { window.location.href = "app.html"; }, 900);
-  });
 
-  document.getElementById("year").textContent = new Date().getFullYear();
+  var yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 })();

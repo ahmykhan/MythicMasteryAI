@@ -6,8 +6,9 @@ The site has two pages, both in the same dark "ember → flare → myth" design 
 
 | Page | File | What it is |
 | --- | --- | --- |
-| **Landing page** | `index.html` + `landing.css` + `landing.js` | Marketing page: hero with live lab console, campus marquee, stats, features bento, environment showcase, 10-week path, student stories, pricing, FAQ, CTA, footer. Every "Start free" button opens the studio. |
-| **Lab studio (app)** | `app.html` + `styles.css` + `app.js` | The full trainer: Home &amp; Daily Plan, 7 Bridge lessons, 20 Lab/Quiz/Exam modules (Labs 1–8.1, Mid Exam, Quizzes 1–3, Labs 10–14), AI Tutor, Exam Simulator, Cheat Sheet. |
+| **Landing page** | `index.html` + `landing.css` + `landing.js` | Marketing &amp; curriculum hub: hero studio preview, inventory overview, interactive Labs &amp; Quizzes tabs, workspace preview, AL-2002 roadmap, open-source contribution section, Forever Free ($0) mission card, FAQ, footer. |
+| **Lab studio (app)** | `app.html` + `styles.css` + `app.js` | The full trainer: Home &amp; Daily Plan, 7 Bridge lessons, 20 Lab/Quiz/Exam modules (Labs 1–8.1, Mid Exam, Quizzes 1–3, Labs 10–14) with original Question Papers &amp; Walkthroughs, AI Tutor, Exam Simulator, Cheat Sheet. |
+| **Manuals & Exam PDFs** | `papers/AL2002_Manuals_Quizzes_Mid.pdf` &amp; `papers/AL2002_Labs_10_to_14_Manuals.pdf` | Official AL-2002 Lab 1–14 Manuals, Fall 2026 Quizzes 1–3, and Mid Exam papers linked by exact page inside every module's Question Paper tab. |
 
 ## Open it
 
@@ -42,7 +43,7 @@ The app opens on a **Home & Daily Plan** dashboard, so you never have to decide 
 | Keys | Action |
 | --- | --- |
 | `Ctrl` / `Cmd` + `K` | Search and jump to any lesson, lab, or tool |
-| `1` `2` `3` `4` | Switch Learn / Quiz / Drill / Code tabs |
+| `1` `2` `3` `4` `5` | Switch Learn / Question Paper / Quiz / Drill / Code tabs |
 | `Ctrl` / `Cmd` + `Enter` | Run the code editor, or send a tutor message |
 | `H` | Home dashboard |
 | `T` | AI Tutor |
@@ -102,7 +103,7 @@ The API key (if a visitor adds one) is stored only in their browser's `localStor
 | --- | --- |
 | **Home & Daily Plan** | Recommended next step, exam-readiness ring, XP/level, streak, daily goal, daily challenge, achievements, quick actions |
 | **Stage 0 • Bridge (7 lessons)** | f-strings & slicing, tuple unpacking, classes & `self`, NumPy `axis`/slicing, Pandas cleaning, the Universal 6-Step pipeline, loops/functions/dict patterns |
-| **Lab 1 – Lab 2** | Python types, §8.1 `planets` slicing, loops/dicts/menu app, NumPy/Pandas EDA & Matplotlib charts (`student_performance.csv`, Iris) |
+| **Lab 1 – Lab 2** | Python types, Part 8.1 `planets` slicing, loops/dicts/menu app, NumPy/Pandas EDA & Matplotlib charts (`student_performance.csv`, Iris) |
 | **Lab 3 – Lab 5** | Blind Search (BFS/DFS/UCS/IDS), Informed Search (GBFS/A* & graph search), Game Playing (Minimax Tic-Tac-Toe & Alpha-Beta pruning) |
 | **Lab 6 – Lab 7 (v1 & v2)** | Local Search (Simple/Steepest/Stochastic/Random-Restart Hill Climbing), Genetic Algorithms (TSP, Timetable, Knapsack — Roulette, Tournament, Rank + elitism) |
 | **Lab 8 & Lab 8.1** | Data Cleaning, Missingness, Outliers/Skewness/IQR, MinMax/Standard Scaling, Label/One-Hot/Ordinal Encoding, leakage-free `Pipeline` |
@@ -117,7 +118,7 @@ The API key (if a visitor adds one) is stored only in their browser's `localStor
 | **Final Exam Simulator** | 55 official lab &amp; exam questions with filter tabs, 25-minute timer, blueprint hide/show, rubric grading, run code |
 | **Cheat Sheet** | Labs 1–8.1 quick reference, 6-step skeleton, loss/activation matrix, top-5 mistakes with fixes, package setup |
 
-Every module has 4 tabs: **Learn → Quiz → Fill-in-the-Blank Drill → Write Full Code**. Progress is saved in `localStorage` (the sidebar shows `x/3` per module and an overall readiness %).
+Every module has 5 tabs: **Learn → Question Paper &amp; Guide → Quiz → Fill-in-the-Blank Drill → Write Full Code**. Progress is saved in `localStorage` (the sidebar shows `x/3` completed practice parts per module and an overall readiness %).
 
 ## Practice loop that works
 
@@ -146,6 +147,9 @@ TensorFlow currently supports Python 3.10–3.12 best. If `pip install tensorflo
 - `data_bridge.js` — Stage 0 lessons (7 modules)
 - `data_labs.js` — Labs 10–14 (6 modules, 18 exercises)
 - `data_early_labs.js` — Labs 1–8.1, Lab 7 v1 &amp; v2, Mid Exam, and Fall 2026 Quizzes 1–3 (14 modules, 37 exercises)
+- `data_papers.js` — Original Question Papers, sample I/O, marks, and step-by-step explanations for all 20 modules
+- `papers/AL2002_Manuals_Quizzes_Mid.pdf` — Original Labs 1–8.1 manuals, Quizzes 1–3, and Mid Exam + AI Quiz 1 PDF
+- `papers/AL2002_Labs_10_to_14_Manuals.pdf` — Original Labs 10–14 manuals (Perceptrons, Overfitting, XAI, Ensembles, CNNs, Clustering) PDF
 - `data_cheatsheet.js` — exam skeleton, classical AI/search/preprocessing quick reference, matrices, mistakes, setup, paste-topic patterns
 - `server.py` — static server + `/api/run` (Python execution, matplotlib capture) + `/api/extract-docx` + `/api/llm` + `/api/llm/models`
 - `start-app.bat` — one-click launcher

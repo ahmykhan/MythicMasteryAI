@@ -3,6 +3,7 @@ import http.server
 import io
 import json
 import os
+import re
 import socketserver
 import subprocess
 import sys
@@ -106,15 +107,24 @@ def extract_docx_text(raw_bytes):
 
 
 class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        if not getattr(self, "_custom_cache_sent", False):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
 
     def log_message(self, format, *args):
         pass
+
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def _send_json(self, obj, code=200):
         data = json.dumps(obj).encode("utf-8")
@@ -125,12 +135,106 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _serve_file_with_ranges(self, fs_path, query, head_only=False):
+        real_base = os.path.realpath(BASE_DIR)
+        real_path = os.path.realpath(fs_path)
+        if not (real_path == real_base or real_path.startswith(real_base + os.sep)):
+            self.send_error(403, "Forbidden")
+            return
+        if not os.path.isfile(real_path):
+            self.send_error(404, "File not found")
+            return
+
+        size = os.path.getsize(real_path)
+        ctype = self.guess_type(real_path)
+        is_pdf = real_path.lower().endswith(".pdf")
+        qs = urllib.parse.parse_qs(query or "")
+        force_download = qs.get("download", [""])[0] in ("1", "true", "yes")
+
+        start = 0
+        end = size - 1
+        status = 200
+        range_hdr = self.headers.get("Range")
+        if range_hdr and size > 0 and not force_download:
+            m = re.match(r"bytes=(\d*)-(\d*)$", range_hdr.strip())
+            if m:
+                s_str, e_str = m.group(1), m.group(2)
+                if s_str == "" and e_str == "":
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                if s_str == "":
+                    suffix = int(e_str)
+                    start = max(0, size - suffix)
+                    end = size - 1
+                else:
+                    start = int(s_str)
+                    end = int(e_str) if e_str else size - 1
+                if start > end or start >= size:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                end = min(end, size - 1)
+                status = 206
+
+        length = max(0, end - start + 1)
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(length))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Expose-Headers", "Accept-Ranges, Content-Range, Content-Length, Content-Disposition")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        if force_download:
+            fname = os.path.basename(real_path)
+            self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+        elif is_pdf:
+            fname = os.path.basename(real_path)
+            self.send_header("Content-Disposition", f'inline; filename="{fname}"')
+        if is_pdf:
+            self._custom_cache_sent = True
+            self.send_header("Cache-Control", "public, max-age=300")
+        else:
+            self._custom_cache_sent = False
+        self.end_headers()
+        self._custom_cache_sent = False
+
+        if head_only or length == 0:
+            return
+        try:
+            with open(real_path, "rb") as fp:
+                fp.seek(start)
+                remaining = length
+                while remaining > 0:
+                    chunk = fp.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def do_OPTIONS(self):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Range")
         self.end_headers()
+
+    def do_HEAD(self):
+        parsed = urllib.parse.urlparse(self.path)
+        req_path = "/index.html" if parsed.path == "/" else parsed.path
+        if req_path.lower().endswith(".pdf"):
+            fs_path = self.translate_path(req_path)
+            self._serve_file_with_ranges(fs_path, parsed.query, head_only=True)
+            return
+        self.path = req_path
+        return super().do_HEAD()
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -140,6 +244,11 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
                 "python": sys.version.split()[0],
                 "packages": check_packages(),
             })
+            return
+        req_path = "/index.html" if parsed.path == "/" else parsed.path
+        if req_path.lower().endswith(".pdf"):
+            fs_path = self.translate_path(req_path)
+            self._serve_file_with_ranges(fs_path, parsed.query, head_only=False)
             return
         if parsed.path == "/":
             self.path = "/index.html"
@@ -241,9 +350,17 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
         headers["X-Title"] = "AI Lab Mastery Studio"
         return headers
 
-    def _open_llm(self, url, headers, body_bytes):
+    def _open_llm(self, url, headers, body_bytes, timeout=60):
         req = urllib.request.Request(url, data=body_bytes, headers=headers, method="POST")
-        return urllib.request.urlopen(req, timeout=180)
+        return urllib.request.urlopen(req, timeout=timeout)
+
+    def _clean_err(self, raw):
+        s = (raw or "").strip()
+        if re.search(r"<!doctype|<html|<head|<title", s, re.I):
+            m = re.search(r"<title[^>]*>(.*?)</title>", s, re.I | re.S)
+            title = re.sub(r"\s+", " ", m.group(1)).strip() if m else "Upstream gateway error"
+            return title + " (external provider gateway error)"
+        return s[:1200]
 
     def _proxy_llm(self, payload):
         base_url = payload.get("baseUrl", "")
@@ -284,22 +401,21 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
         resp = None
         try:
             try:
-                resp = self._open_llm(url, headers, build(json_mode))
+                resp = self._open_llm(url, headers, build(json_mode), timeout=45)
             except urllib.error.HTTPError as e:
-                detail = e.read().decode("utf-8", errors="replace")[:2000]
-                # Some OpenAI-compatible servers reject response_format; retry once without it.
+                detail = self._clean_err(e.read().decode("utf-8", errors="replace"))
                 if json_mode and e.code == 400 and "response_format" in detail:
                     try:
-                        resp = self._open_llm(url, headers, build(False))
+                        resp = self._open_llm(url, headers, build(False), timeout=45)
                     except urllib.error.HTTPError as e2:
-                        detail2 = e2.read().decode("utf-8", errors="replace")[:2000]
-                        self._send_json({"error": "Provider returned HTTP %s" % e2.code, "detail": detail2}, 502)
+                        detail2 = self._clean_err(e2.read().decode("utf-8", errors="replace"))
+                        self._send_json({"error": "Provider returned HTTP %s" % e2.code, "detail": detail2}, e2.code if 400 <= e2.code < 600 else 502)
                         return
                 else:
-                    self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, 502)
+                    self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, e.code if 400 <= e.code < 600 else 502)
                     return
         except urllib.error.URLError as e:
-            self._send_json({"error": "Could not reach provider: %s" % e.reason, "detail": "Check the Base URL. For local models make sure Ollama/LM Studio is running."}, 502)
+            self._send_json({"error": "Could not reach provider: %s" % e.reason, "detail": "Check the Base URL or network access."}, 502)
             return
         except Exception as e:
             self._send_json({"error": "Could not reach provider: %s" % e}, 502)
@@ -362,8 +478,8 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
                     models.append(mid)
             self._send_json({"models": models})
         except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", errors="replace")[:1000]
-            self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, 502)
+            detail = self._clean_err(e.read().decode("utf-8", errors="replace"))
+            self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, e.code if 400 <= e.code < 600 else 502)
         except Exception as e:
             self._send_json({"error": "Could not list models: %s" % e}, 502)
 
