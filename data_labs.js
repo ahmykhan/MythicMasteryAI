@@ -232,7 +232,7 @@ print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
 print(classification_report(y_test, y_pred))`,
         checks: [
           { label: "Loads CSV & separates Outcome", pattern: "(read_csv|Outcome)" },
-          { label: "80/20 train_test_split", pattern: "train_test_split.*0\\.2" },
+          { label: "80/20 train_test_split", pattern: "train_test_split[\\s\\S]*0\\.2" },
           { label: "Leakage-free StandardScaler", pattern: "fit_transform\\(\\s*X_train[\\s\\S]*\\.transform\\(\\s*X_test" },
           { label: "Single Dense(1, activation='sigmoid')", pattern: "Dense\\(\\s*1\\s*,.*sigmoid" },
           { label: "Compiles with adam & binary_crossentropy", pattern: "binary_crossentropy" },

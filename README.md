@@ -1,17 +1,24 @@
-# AI Lab Mastery Studio (AL-2002)
+# MythicMastery AI — Lab Studio (AL-2002)
 
-A trainer that takes you from **basic Python (int/float/list/tuple/dict) + C++ arrays/pointers** all the way to writing **full-length final-exam code** for Labs 10–14. It runs locally with live Python, or as a **static website** with the AI tutor working for every visitor.
+A trainer that takes you from **basic Python (int/float/list/tuple/dict) + C++ arrays/pointers** all the way to writing **full-length lab &amp; exam code** for AL-2002 (Labs 1–8.1, Mid Exam, Fall 2026 Quizzes 1–3, and Labs 10–14). It runs locally with live Python, or as a **static website** with the AI tutor working for every visitor.
+
+The site has two pages, both in the same dark "ember → flare → myth" design system (Inter + Instrument Serif accents + JetBrains Mono):
+
+| Page | File | What it is |
+| --- | --- | --- |
+| **Landing page** | `index.html` + `landing.css` + `landing.js` | Marketing page: hero with live lab console, campus marquee, stats, features bento, environment showcase, 10-week path, student stories, pricing, FAQ, CTA, footer. Every "Start free" button opens the studio. |
+| **Lab studio (app)** | `app.html` + `styles.css` + `app.js` | The full trainer: Home &amp; Daily Plan, 7 Bridge lessons, 20 Lab/Quiz/Exam modules (Labs 1–8.1, Mid Exam, Quizzes 1–3, Labs 10–14), AI Tutor, Exam Simulator, Cheat Sheet. |
 
 ## Open it
 
 - **Recommended (live Python + plots):** double-click `start-app.bat`, then keep the terminal open.
-  It serves <http://127.0.0.1:8765/> and runs your code with the local Python interpreter.
-- **Static mode:** open `index.html` directly. All lessons, quizzes, drills, rubric grading, and the AI tutor work; the "Run Python" button needs the local server.
-- **Public hosting:** upload the files inside `ai-lab-trainer/` to any static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages, or plain shared hosting). No build step, no server, and no API key are required.
+  It serves <http://127.0.0.1:8765/> (landing page) and <http://127.0.0.1:8765/app.html> (lab studio), and runs your code with the local Python interpreter.
+- **Static mode:** open `index.html` (landing) or `app.html` (studio) directly. All lessons, quizzes, drills, rubric grading, and the AI tutor work; the "Run Python" button needs the local server.
+- **Public hosting:** upload the files to any static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages, or plain shared hosting). No build step, no server, and no API key are required.
 
 ### Deploying publicly
 
-1. Upload `index.html`, `app.js`, `llm.js`, `styles.css`, and the `data_*.js` files to the host. Keep the same folder layout.
+1. Upload `index.html`, `landing.css`, `landing.js`, `app.html`, `app.js`, `llm.js`, `styles.css`, and the `data_*.js` files to the host. Keep the same folder layout.
 2. Open the site. The AI tutor uses the **Free AI · no key** preset by default through the visitor's browser.
 3. Optional: visitors can open **AI ⚙** and add their own OpenRouter/Groq/OpenAI key for unlimited, longer answers.
 
@@ -25,7 +32,7 @@ The app opens on a **Home & Daily Plan** dashboard, so you never have to decide 
 - **XP & levels:** quiz **+25**, drill **+25**, full code **+50**, perfect quiz **+15**, daily goal **+30**, daily challenge **+50**, each achievement **+20**.
   Ranks: Rookie → Apprentice → Builder → Model Trainer → Lab Veteran → Exam Slayer → AI Architect.
 - **Daily streak:** finishing at least one step a day keeps the 🔥 flame alive. Your best streak is tracked.
-- **Daily goal:** choose **3 / 5 / 7** steps per day; a bonus lands when you hit it, and a **Daily Challenge** (+50 XP) is picked from the 18 exam exercises each day.
+- **Daily goal:** choose **3 / 5 / 7** steps per day; a bonus lands when you hit it, and a **Daily Challenge** (+50 XP) is picked from the 55 lab &amp; exam exercises each day.
 - **12 achievements** span first steps, quiz/drill/code volume, bridge completion, CNN, streaks, levels, readiness, AI use, and course generation.
 - **First-run guide:** pick *Start from zero*, *I know Python*, or *Exam is close* — the app routes you straight there. Replay it from **? Help**.
 - **Confetti and toasts** celebrate progress; motion is automatically disabled if your OS asks for reduced motion.
@@ -95,6 +102,11 @@ The API key (if a visitor adds one) is stored only in their browser's `localStor
 | --- | --- |
 | **Home & Daily Plan** | Recommended next step, exam-readiness ring, XP/level, streak, daily goal, daily challenge, achievements, quick actions |
 | **Stage 0 • Bridge (7 lessons)** | f-strings & slicing, tuple unpacking, classes & `self`, NumPy `axis`/slicing, Pandas cleaning, the Universal 6-Step pipeline, loops/functions/dict patterns |
+| **Lab 1 – Lab 2** | Python types, §8.1 `planets` slicing, loops/dicts/menu app, NumPy/Pandas EDA & Matplotlib charts (`student_performance.csv`, Iris) |
+| **Lab 3 – Lab 5** | Blind Search (BFS/DFS/UCS/IDS), Informed Search (GBFS/A* & graph search), Game Playing (Minimax Tic-Tac-Toe & Alpha-Beta pruning) |
+| **Lab 6 – Lab 7 (v1 & v2)** | Local Search (Simple/Steepest/Stochastic/Random-Restart Hill Climbing), Genetic Algorithms (TSP, Timetable, Knapsack — Roulette, Tournament, Rank + elitism) |
+| **Lab 8 & Lab 8.1** | Data Cleaning, Missingness, Outliers/Skewness/IQR, MinMax/Standard Scaling, Label/One-Hot/Ordinal Encoding, leakage-free `Pipeline` |
+| **Mid Exam & Quizzes 1–3** | Past Mid Exam Q1–Q2 (QoS A* & Alpha-Beta pruned-leaf count), AI Quiz 1 (Campus A* + Minimax), Fall 2026 Quizzes 1–3 (EDA, Loan Prep, X-Ray CNN) |
 | **Lab 10** | Perceptron math, TensorFlow/Keras ANN, activation/loss matrix, imbalance, Keras→PyTorch map |
 | **Lab 11A** | Learning curves, K-Fold (fresh model per fold!), EarlyStopping, Dropout |
 | **Lab 11B (DS)** | XAI: LIME surrogate steps, SHAP TreeExplainer/waterfall, LIME vs SHAP |
@@ -102,8 +114,8 @@ The API key (if a visitor adds one) is stored only in their browser's `localStor
 | **Lab 13 (DS)** | CNN layers, `(B,C,H,W)` shapes, Flatten-size math, 5-line PyTorch loop |
 | **Lab 14 (DS)** | K-Means (sklearn + **from scratch**), Elbow/inertia, Agglomerative + dendrogram, RFM |
 | **Paste Any Lab / EL10** | Paste text or upload `.docx` → detects topic, maps prerequisites, extracts tasks, builds a starter script |
-| **Final Exam Simulator** | 18 official exercise questions, 25-minute timer, blueprint hide/show, rubric grading, run code |
-| **Cheat Sheet** | 6-step skeleton, loss/activation matrix, top-5 mistakes with fixes, package setup |
+| **Final Exam Simulator** | 55 official lab &amp; exam questions with filter tabs, 25-minute timer, blueprint hide/show, rubric grading, run code |
+| **Cheat Sheet** | Labs 1–8.1 quick reference, 6-step skeleton, loss/activation matrix, top-5 mistakes with fixes, package setup |
 
 Every module has 4 tabs: **Learn → Quiz → Fill-in-the-Blank Drill → Write Full Code**. Progress is saved in `localStorage` (the sidebar shows `x/3` per module and an overall readiness %).
 
@@ -128,12 +140,12 @@ TensorFlow currently supports Python 3.10–3.12 best. If `pip install tensorflo
 
 ## Files
 
-- `index.html` — app shell
-- `app.js` — views, quiz/drill/rubric logic, playgrounds, runner calls, paste analyzer, AI tutor/review/generator
+- `index.html`, `landing.css`, `landing.js` — landing page
+- `app.html`, `styles.css`, `app.js` — lab studio shell, views, quiz/drill/rubric logic, playgrounds, runner calls, paste analyzer, AI tutor/review/generator
 - `llm.js` — provider-agnostic LLM client; uses the local proxy when available, otherwise calls OpenAI-compatible providers directly from the browser (includes the no-key free preset)
-- `data_bridge.js` — Stage 0 lessons
-- `data_labs.js` — Labs 10–14 (concepts, quizzes, drills, exercises + reference solutions)
-- `data_cheatsheet.js` — exam skeleton, matrices, mistakes, setup, paste-topic patterns
-- `styles.css` — theme and layout
+- `data_bridge.js` — Stage 0 lessons (7 modules)
+- `data_labs.js` — Labs 10–14 (6 modules, 18 exercises)
+- `data_early_labs.js` — Labs 1–8.1, Lab 7 v1 &amp; v2, Mid Exam, and Fall 2026 Quizzes 1–3 (14 modules, 37 exercises)
+- `data_cheatsheet.js` — exam skeleton, classical AI/search/preprocessing quick reference, matrices, mistakes, setup, paste-topic patterns
 - `server.py` — static server + `/api/run` (Python execution, matplotlib capture) + `/api/extract-docx` + `/api/llm` + `/api/llm/models`
 - `start-app.bat` — one-click launcher
