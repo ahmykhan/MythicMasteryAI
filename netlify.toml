@@ -1,0 +1,24 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/studio"
+  to = "/app.html"
+  status = 200
+
+[[headers]]
+  for = "/papers/*.pdf"
+  [headers.values]
+    Accept-Ranges = "bytes"
+    Content-Type = "application/pdf"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
