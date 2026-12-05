@@ -151,5 +151,13 @@ TensorFlow currently supports Python 3.10–3.12 best. If `pip install tensorflo
 - `papers/AL2002_Manuals_Quizzes_Mid.pdf` — Original Labs 1–8.1 manuals, Quizzes 1–3, and Mid Exam + AI Quiz 1 PDF
 - `papers/AL2002_Labs_10_to_14_Manuals.pdf` — Original Labs 10–14 manuals (Perceptrons, Overfitting, XAI, Ensembles, CNNs, Clustering) PDF
 - `data_cheatsheet.js` — exam skeleton, classical AI/search/preprocessing quick reference, matrices, mistakes, setup, paste-topic patterns
+- `netlify.toml` — static Netlify deploy configuration (`publish = "."`, PDF range/cache headers, `/studio` route)
 - `server.py` — static server + `/api/run` (Python execution, matplotlib capture) + `/api/extract-docx` + `/api/llm` + `/api/llm/models`
 - `start-app.bat` — one-click launcher
+
+## Deploy Publicly on Netlify
+
+The repository includes `netlify.toml` (`publish = "."`, zero build step, PDF range & cache headers):
+
+- **One-click deploy:** [Deploy to Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/ahmykhan/MythicMasteryAI)
+- Or in Netlify Dashboard: **Add new site → Import an existing project → GitHub → `ahmykhan/MythicMasteryAI`** (`main` branch, leave build command blank, publish directory `.`).
