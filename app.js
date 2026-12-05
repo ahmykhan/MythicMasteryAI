@@ -1578,6 +1578,7 @@ AL-2002 CONTEXT:
       return;
     }
     const pdfFile = paper.pdfFile || "papers/AL2002_Manuals_Quizzes_Mid.pdf";
+    const pdfFileName = pdfFile.split("/").pop();
     const pdfHref = paper.pdfPage ? `${pdfFile}#page=${paper.pdfPage}` : pdfFile;
     const hasMultiPart = paper.questions.some((q) => Array.isArray(q.parts) && q.parts.length >= 3);
     container.innerHTML = `
@@ -1592,8 +1593,8 @@ AL-2002 CONTEXT:
             <h3 style="margin:0;">${esc(paper.title)}</h3>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a class="btn primary" href="${pdfHref}" target="_blank" rel="noopener">${paper.pdfPage ? `Open Original PDF (Page ${paper.pdfPage})` : "Open Original PDF"}</a>
-            <a class="btn" href="${pdfFile}" download>Download Full PDF</a>
+            <a class="btn primary" href="${pdfHref}" data-pdf-title="${esc(paper.title)}" target="_blank" rel="noopener">${paper.pdfPage ? `Open Original PDF (Page ${paper.pdfPage})` : "Open Original PDF"}</a>
+            <a class="btn" href="${pdfFile}" download="${esc(pdfFileName)}" data-pdf-download="1">Download Full PDF</a>
           </div>
         </div>
       </div>
@@ -1974,7 +1975,7 @@ pd.DataFrame({
             ${isFullLength ? `<span class="badge teal">Full-Length Multi-Part Question</span>` : ""}
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            ${paper && paper.pdfPage ? `<a class="btn" href="${paperPdfFile}#page=${paper.pdfPage}" target="_blank" rel="noopener">Open PDF (p.${paper.pdfPage})</a>` : ""}
+            ${paper && paper.pdfPage ? `<a class="btn" href="${paperPdfFile}#page=${paper.pdfPage}" data-pdf-title="${esc(paper.title)}" target="_blank" rel="noopener">Open PDF (p.${paper.pdfPage})</a>` : ""}
             <label style="font-size:12.5px; color:var(--text-muted); cursor:pointer;">
               <input type="checkbox" id="examModeToggle" /> Exam Mode (Hide Blueprint Hints)
             </label>
