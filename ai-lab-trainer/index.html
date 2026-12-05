@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Lab Mastery Studio • Zero-to-Final-Exam Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🐝</div>
+        <div class="brand-text">
+          <div class="brand-title">AI Lab Mastery</div>
+          <div class="brand-sub">AL-2002 • Basic Python → Exam Code</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="icon-btn" id="llmSettingsBtn" title="AI provider settings">AI ⚙</button>
+          <button class="icon-btn" id="themeBtn" title="Toggle Light/Dark">Theme</button>
+        </div>
+      </div>
+
+      <button class="nav-item home-nav" data-view="home" id="navHome">
+        <span class="nav-item-text">🏠 Home &amp; Daily Plan</span>
+        <span class="nav-check" id="navHomeBadge">START</span>
+      </button>
+
+      <div class="progress-card">
+        <div class="progress-row">
+          <span>Exam Readiness</span>
+          <span id="overallPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="overallBar"></div>
+        </div>
+        <div class="runner-pill offline" id="runnerStatus">
+          Checking local Python runner...
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-row">
+          <span class="hud-level" id="hudLevel">Lv 1 · Rookie</span>
+          <span class="hud-streak" id="hudStreak">🔥 0</span>
+        </div>
+        <div class="progress-track" style="margin-top:7px;">
+          <div class="progress-fill" id="xpBar"></div>
+        </div>
+        <div class="hud-row hud-sub">
+          <span id="hudXp">0 / 100 XP</span>
+          <span id="hudToday">0/3 today</span>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Stage 0 • C++/Basic Python Bridge</div>
+      <div class="nav-list" id="bridgeNav"></div>
+
+      <div class="nav-group-label">Labs 10 – 14 (Your Manuals)</div>
+      <div class="nav-list" id="labsNav"></div>
+
+      <div class="nav-group-label">Exam Tools &amp; Custom Labs</div>
+      <div class="nav-list">
+        <button class="nav-item" id="paletteBtn">
+          <span class="nav-item-text">🔎 Find / Jump</span>
+          <span class="nav-check">Ctrl K</span>
+        </button>
+        <button class="nav-item" data-view="tutor" id="navTutor">
+          <span class="nav-item-text">AI Tutor (Open-Ended)</span>
+          <span class="nav-check">LLM</span>
+        </button>
+        <button class="nav-item" data-view="paste-lab" id="navPaste">
+          <span class="nav-item-text">+ Paste Any Lab / EL10</span>
+          <span class="nav-check">Tool</span>
+        </button>
+        <button class="nav-item" data-view="exam-sim" id="navExam">
+          <span class="nav-item-text">Final Exam Full-Code Simulator</span>
+          <span class="nav-check">Exam</span>
+        </button>
+        <button class="nav-item" data-view="cheatsheet" id="navCheat">
+          <span class="nav-item-text">Exam Survival Cheat Sheet</span>
+          <span class="nav-check">Ref</span>
+        </button>
+      </div>
+
+      <div id="customLabsGroup" style="display:none;">
+        <div class="nav-group-label">My Pasted Labs</div>
+        <div class="nav-list" id="customLabsNav"></div>
+      </div>
+
+      <div class="sidebar-foot">
+        <button class="icon-btn" id="helpBtn" title="Keyboard shortcuts and help">? Help</button>
+        <span class="sidebar-foot-note">Progress saves automatically</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="top-mobile-bar">
+        <button class="btn" id="menuBtn">Menu</button>
+        <strong>AI Lab Mastery Studio</strong>
+      </div>
+      <div id="workspace"></div>
+    </main>
+  </div>
+
+  <script src="data_bridge.js"></script>
+  <script src="data_labs.js"></script>
+  <script src="data_cheatsheet.js"></script>
+  <script src="llm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
