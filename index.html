@@ -4,16 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#06060a" />
-  <meta name="description" content="MythicMastery AI is the hands-on Artificial Intelligence lab for students. Train real models with live Python, write exam-ready code, and learn with an AI mentor — no setup required." />
-  <meta property="og:title" content="MythicMastery AI — The AI Lab for Students" />
-  <meta property="og:description" content="Don't just study AI. Forge it. Hands-on labs, a Python runner in your browser, and an AI mentor that never sleeps." />
-  <meta property="og:type" content="website" />
+  <title>MythicMastery AI — Free Hands-On Artificial Intelligence Lab Studio (AL-2002)</title>
+  <meta name="description" content="A free, open-source Artificial Intelligence lab studio covering Python basics, Search, Minimax, Hill Climbing, Genetic Algorithms, Preprocessing, ML, CNNs, and Clustering — with original papers, walkthroughs, local Python execution, and an AI tutor." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='.55' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 6c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-10z' fill='white'/%3E%3C/svg%3E" />
-  <title>MythicMastery AI — The Hands-On AI Lab for Students</title>
-  <link rel="stylesheet" href="landing.css" />
+  <link rel="stylesheet" href="landing.css?v=20261205f" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -28,16 +25,16 @@
         <span class="brand-word">mythic<span class="brand-grad">mastery</span></span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary">
-        <a href="#product">Labs</a>
-        <a href="#showcase">Product</a>
-        <a href="#path">Path</a>
-        <a href="#stories">Stories</a>
-        <a href="#pricing">Pricing</a>
+        <a href="#product">Labs &amp; Quizzes</a>
+        <a href="#showcase">Workspace</a>
+        <a href="#path">Roadmap</a>
+        <a href="#community">Open Source</a>
+        <a href="#pricing">Free Forever</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
-        <a class="nav-login" href="app.html">Log in</a>
-        <a class="btn btn-primary btn-sm" href="app.html">Start free
+        <a class="nav-login" href="https://github.com/ahmykhan/MythicMasteryAI" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="app.html">Open Studio
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
@@ -53,72 +50,57 @@
     <div class="hero-bg" aria-hidden="true">
       <div class="glow glow-ember"></div>
       <div class="glow glow-myth"></div>
-      <div class="hero-grid"></div>
-      <canvas class="sphere-canvas" data-sphere aria-hidden="true"></canvas>
+      <canvas class="sphere-canvas hero-sphere" data-sphere></canvas>
+      <div class="grid-floor"></div>
     </div>
+
     <div class="wrap hero-wrap">
       <div class="hero-copy">
         <a class="pill pill-amber reveal" href="#product">
-          <span class="pill-dot"></span> NEW · LAB 14 — K-MEANS FROM SCRATCH
+          <span class="pill-dot"></span> AL-2002 CURRICULUM &middot; 20 LABS, QUIZZES &amp; MID EXAM
         </a>
         <h1 class="reveal">Don&rsquo;t just<br />study AI.<br /><em class="serif-grad">Forge</em> it.</h1>
-        <p class="hero-sub reveal">MythicMastery AI is the hands-on Artificial Intelligence lab for students. Train real models with live Python, write exam-ready code, and learn with an AI mentor that never sleeps &mdash; no setup, no lectures-for-hours.</p>
+        <p class="hero-sub reveal">MythicMastery AI is a completely free, open-source lab studio for Artificial Intelligence students. Read the original lab manuals and exam papers, trace step-by-step walkthroughs, run Python locally, and master full-length coding questions.</p>
         <div class="hero-ctas reveal">
-          <a class="btn btn-primary btn-lg" href="app.html">Start your first lab &mdash; free
+          <a class="btn btn-primary btn-lg" href="app.html">Open Lab Studio &mdash; Free
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
-          <a class="btn btn-ghost btn-lg" href="#showcase">
+          <a class="btn btn-ghost btn-lg" href="#product">
             <span class="play-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>
-            Watch the 2-min tour
+            Browse Labs &amp; Quizzes
           </a>
         </div>
-        <p class="hero-micro reveal">No credit card &middot; 20 labs &amp; exams + 7 bridge lessons &middot; Live Python, on us</p>
-        <div class="hero-proof reveal">
-          <div class="avatars" aria-hidden="true">
-            <span class="av av-1">AR</span><span class="av av-2">MK</span><span class="av av-3">JL</span><span class="av av-4">SP</span><span class="av av-5">DN</span>
-          </div>
-          <div class="proof-text">
-            <span class="stars" aria-label="Rated 4.9 out of 5">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>
-              <strong>4.9</strong>
-            </span>
-            <span class="proof-sub">Loved by <strong>48,000+</strong> students</span>
-          </div>
-        </div>
+        <p class="hero-micro reveal">100% Free forever &middot; No account or paywall &middot; Original papers &amp; walkthroughs included</p>
       </div>
 
       <div class="hero-visual reveal">
         <div class="console" id="consoleCard">
           <div class="console-head">
             <span class="dots"><i></i><i></i><i></i></span>
-            <span class="console-title">Lab 13 &middot; Train a CNN on CIFAR-10</span>
-            <span class="chip chip-green"><span class="pulse-dot"></span>GPU &middot; A100</span>
-            <span class="chip chip-dim">pytorch 2.4</span>
+            <span class="console-title">AL-2002 Studio &middot; Labs 1&ndash;14 + Mid &amp; Quizzes</span>
+            <span class="chip chip-green"><span class="pulse-dot"></span>Local Python</span>
+            <span class="chip chip-dim">5-step loop</span>
           </div>
           <div class="console-body">
             <div class="steps">
-              <p class="steps-label">STEPS</p>
+              <p class="steps-label">MODULE FLOW</p>
               <ul>
-                <li class="done"><span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Load CIFAR-10</li>
-                <li class="done"><span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Build the CNN</li>
-                <li class="active"><span class="step-num">3</span>Train on GPU</li>
-                <li class="todo"><span class="step-num">4</span>Evaluate</li>
-                <li class="todo"><span class="step-num">5</span>Ship a demo</li>
+                <li class="done"><span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Learn Concepts</li>
+                <li class="done"><span class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Question Paper</li>
+                <li class="active"><span class="step-num">3</span>Concept Quiz</li>
+                <li class="todo"><span class="step-num">4</span>Syntax Drill</li>
+                <li class="todo"><span class="step-num">5</span>Write Full Code</li>
               </ul>
             </div>
             <div class="console-main">
               <div class="stat-row">
-                <div class="stat"><span>EPOCH</span><strong>08/30</strong></div>
-                <div class="stat"><span>LOSS</span><strong class="txt-ember">1.146</strong></div>
-                <div class="stat"><span>ACCURACY</span><strong>64.4%</strong></div>
+                <div class="stat"><span>MODULES</span><strong>20</strong></div>
+                <div class="stat"><span>EXERCISES</span><strong class="txt-ember">55</strong></div>
+                <div class="stat"><span>PRICE</span><strong>$0</strong></div>
               </div>
               <div class="chart-box">
-                <div class="chart-head"><span>Training curves</span>
-                  <span class="legend"><i class="lg-loss"></i>loss <i class="lg-acc"></i>acc</span>
+                <div class="chart-head"><span>Example learning curve &amp; rubric check</span>
+                  <span class="legend"><i class="lg-loss"></i>loss <i class="lg-acc"></i>accuracy</span>
                 </div>
                 <svg class="chart" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">
                   <defs>
@@ -135,9 +117,9 @@
                 </svg>
               </div>
               <div class="term">
-                <p><span class="t-prompt">&rsaquo;</span> mounting cifar10 &middot; 50,000 train / 10,000 test</p>
-                <p><span class="t-prompt">&rsaquo;</span> SmallCNN(params=1.2M) &rarr; cuda:0</p>
-                <p>epoch 06/30 &middot; loss 0.98 &middot; acc 0.67</p>
+                <p><span class="t-prompt">&rsaquo;</span> python3 mid_q1_qos_astar.py</p>
+                <p><span class="t-prompt">&rsaquo;</span> Path: 1 &rarr; 2 &rarr; 4 &rarr; 5 &middot; Energy: 7</p>
+                <p><span class="t-green">[PASS]</span> 6/6 rubric checks verified</p>
                 <p><span class="t-prompt">&rsaquo;</span> <span class="caret"></span></p>
               </div>
             </div>
@@ -145,53 +127,45 @@
         </div>
 
         <div class="float-card fc-acc float-a">
-          <span class="fc-ico fc-ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4a1 1 0 0 0-1 1c0 2.5 2 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.5-2 4-4 4"/></svg></span>
-          <span><strong>94.2% accuracy</strong><small>Top 8% of this lab</small></span>
+          <span class="fc-ico fc-ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span>
+          <span><strong>Original Papers Attached</strong><small>Manuals, Quizzes 1&ndash;3 &amp; Mid</small></span>
         </div>
         <div class="float-card fc-gpu float-b">
-          <span class="fc-ico fc-ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
-          <span><strong>GPU ready in 3s</strong><small>Zero install, in your browser</small></span>
-          <span class="fc-bar"><i style="--w:82%"></i></span>
+          <span class="fc-ico fc-ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 17 4-4-4-4M13 17h4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span>
+          <span><strong>Local Python Runner</strong><small>Inline plots + synthetic datasets</small></span>
+          <span class="fc-bar"><i style="--w:100%"></i></span>
         </div>
         <div class="float-card fc-streak float-c">
           <span class="fc-ico fc-ico-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.8 3.4 4.2 5.1 4.2 9.3a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.6 1.7-3.4 0 1.7.8 2.6 1.7 2.6 0-2.6-.9-4.3.8-8.5Z"/></svg></span>
-          <span><strong>12-day streak</strong><small>+120 XP earned today</small></span>
+          <span><strong>Forever Free ($0)</strong><small>Zero locked labs or paywalls</small></span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= SOCIAL PROOF ================= -->
-  <section class="proof" aria-label="Trusted by">
-    <p class="reveal">Trusted by students and AI clubs at <strong>600+ campuses</strong> worldwide</p>
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track" id="marqueeTrack"></div>
-    </div>
-  </section>
-
-  <!-- ================= STATS ================= -->
-  <section class="stats wrap reveal" aria-label="Results">
-    <div class="stat-cell"><strong><span data-count="48">0</span>k<span class="grad-suffix">+</span></strong><span>students learning</span></div>
-    <div class="stat-cell"><strong><span data-count="1.2" data-decimals="1">0</span><span class="grad-suffix">M</span></strong><span>labs completed</span></div>
-    <div class="stat-cell"><strong><span data-count="94">0</span><span class="grad-suffix">%</span></strong><span>finish their first project</span></div>
-    <div class="stat-cell"><strong><span data-count="4.9" data-decimals="1">0</span><span class="grad-suffix">/5</span></strong><span>average rating</span></div>
+  <!-- ================= FACTUAL INVENTORY COUNTS ================= -->
+  <section class="stats wrap reveal" aria-label="Curriculum overview">
+    <div class="stat-cell"><strong><span data-count="20">20</span></strong><span>Labs, Quizzes &amp; Mid Exam</span></div>
+    <div class="stat-cell"><strong><span data-count="55">55</span></strong><span>Exam Coding Exercises</span></div>
+    <div class="stat-cell"><strong><span data-count="7">7</span></strong><span>C++ to Python Bridge Lessons</span></div>
+    <div class="stat-cell"><strong>$<span data-count="0">0</span></strong><span>Forever Free &amp; Open Source</span></div>
   </section>
 
   <!-- ================= FEATURES BENTO ================= -->
   <section class="section" id="product">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="pill pill-amber"><span class="pill-dot"></span>WHY IT WORKS</span>
-        <h2>Everything you need to<br />go from <em class="serif-grad">curious</em> to capable.</h2>
-        <p>Lectures tell you about AI. MythicMastery puts you inside it &mdash; with the tools, compute, and guidance to build things that actually run.</p>
+        <span class="pill pill-amber"><span class="pill-dot"></span>CURRICULUM &amp; TOOLS</span>
+        <h2>Everything you need to<br />go from <em class="serif-grad">basics</em> to exam-ready.</h2>
+        <p>Every lab includes concepts, the original question paper with step-by-step walkthroughs, a concept quiz, syntax drills, and a code lab.</p>
       </div>
 
       <div class="bento">
         <article class="card bento-wide reveal">
           <div class="bento-copy">
             <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7.5 15h9"/></svg></span>
-            <h3>All 20 labs, quizzes &amp; exams in one studio</h3>
-            <p>20 guided labs, quizzes, and exam modules from Python basics, Search, Minimax &amp; GA to CNNs and K-Means &mdash; plus 7 C++-to-Python bridge lessons.</p>
+            <h3>All 20 labs, quizzes &amp; mid exam in tabs</h3>
+            <p>Browse every AL-2002 lab manual, Fall 2026 quiz, mid-term exam, and Python bridge lesson below. Click any module to jump straight into its studio view.</p>
             <div class="curr-tabs" id="currTabs" role="tablist" aria-label="Curriculum categories">
               <button class="curr-tab active" role="tab" aria-selected="true" data-curr="early">Labs 1&ndash;8.1 (10)</button>
               <button class="curr-tab" role="tab" aria-selected="false" data-curr="exams">Mid &amp; Quizzes (4)</button>
@@ -203,71 +177,62 @@
         </article>
 
         <article class="card reveal">
-          <span class="icon-tile tile-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
-          <h3>A GPU in your browser</h3>
-          <p>Cloud notebooks spin up in seconds with PyTorch preinstalled. Train on real hardware from a Chromebook.</p>
+          <span class="icon-tile tile-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 17 4-4-4-4M13 17h4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span>
+          <h3>Local Python runner &amp; synthetic data</h3>
+          <p>Run your script directly with your machine&rsquo;s Python via <code class="inline-code">server.py</code>, view Matplotlib plots inline, and generate offline mini CSV/X-ray datasets with one click.</p>
           <div class="term term-sm">
-            <p><span class="t-ember">$</span> mythic gpu up</p>
-            <p><span class="t-green">&bull;</span> allocating A100 &middot; 24 GB</p>
-            <p class="t-bar"><i style="--w:100%"></i></p>
-            <p><span class="t-green">&#10003; ready in 2.8s</span> &middot; torch 2.4 &middot; cuda 12.4</p>
+            <p><span class="t-ember">$</span> python server.py 8765</p>
+            <p><span class="t-green">&bull;</span> executing code via /api/run</p>
+            <p><span class="t-green">&bull;</span> matplotlib plots captured inline</p>
+            <p><span class="t-green">&#10003;</span> static rubric works offline too</p>
           </div>
         </article>
 
         <article class="card reveal">
           <span class="icon-tile tile-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3ZM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15ZM5 16l.7 1.8L7.5 18.5l-1.8.7L5 21l-.7-1.8L2.5 18.5l1.8-.7L5 16Z"/></svg></span>
-          <h3>An AI mentor that teaches, not tells</h3>
-          <p>Stuck on a NaN loss at 2 a.m.? Your mentor explains the why, reviews your code, and nudges without spoiling the answer.</p>
+          <h3>An AI mentor that explains first</h3>
+          <p>Use the free no-key preset or plug in your own OpenRouter, Groq, Ollama, or LM Studio endpoint. The tutor explains the logic, points out broken lines, and quizzes you.</p>
           <div class="chat-mock">
-            <p class="bubble bubble-user">why is my loss suddenly NaN??</p>
-            <p class="bubble bubble-ai">Your LR is <code>1e-1</code> &mdash; gradients are exploding. Before I show the fix: what happens to a weight update when the gradient is huge?</p>
+            <p class="bubble bubble-user">why does my UCS priority queue crash on ties?</p>
+            <p class="bubble bubble-ai"><code>heapq</code> compares the next tuple element when costs match. Add <code>__lt__</code> on your <code>Node</code> class so Python knows how to compare two nodes.</p>
             <p class="typing-dots"><i></i><i></i><i></i></p>
           </div>
         </article>
 
         <article class="card reveal">
-          <span class="icon-tile tile-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2M14 4c3-2 7-2 7-2s0 4-2 7l-8 8-5-5 8-8ZM9 15l-4-4"/></svg></span>
-          <h3>Projects that become your portfolio</h3>
-          <p>Ship deployable demos with a shareable page. Recruiters see running models, not just certificates.</p>
+          <span class="icon-tile tile-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span>
+          <h3>Original question papers &amp; guides attached</h3>
+          <p>Every module attaches the verbatim lab prompt, sample input/output, mark split, step-by-step reasoning, and direct deep links into the source PDF manual.</p>
           <div class="stack-cards">
-            <div class="stack-card top"><strong>Pneumonia X-ray classifier</strong><span>ResNet-18 &middot; 96.1% AUC</span><em class="live-pill"><i></i>live</em></div>
-            <div class="stack-card mid"><strong>VAE &middot; 2.3k plays</strong></div>
-            <div class="stack-card bot"><strong>Llama 3 &middot; 412 users</strong></div>
+            <div class="stack-card top"><strong>Mid Exam &amp; Fall Quizzes 1&ndash;3</strong><span>Full verbatim specs + PDF</span><em class="live-pill"><i></i>attached</em></div>
+            <div class="stack-card mid"><strong>Labs 1&ndash;8.1 + Lab 7 (v1 &amp; v2)</strong></div>
+            <div class="stack-card bot"><strong>Labs 10&ndash;14 Walkthroughs</strong></div>
           </div>
         </article>
 
-        <article class="card reveal">
-          <span class="icon-tile tile-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
-          <h3>Learn with a cohort</h3>
-          <p>Study rooms, weekly challenges and leaderboards keep you accountable &mdash; and make it fun.</p>
-          <div class="board">
-            <div class="board-head"><span>Weekly challenge</span><span class="online"><i></i>14 online</span></div>
-            <div class="board-row"><span class="rank">1</span><span class="av av-1 sm">AR</span><span class="b-name">Aarav R.</span><span class="b-xp">2,410 XP</span></div>
-            <div class="board-row"><span class="rank">2</span><span class="av av-2 sm">MK</span><span class="b-name">Mei K.</span><span class="b-xp">2,285 XP</span></div>
-            <div class="board-row you"><span class="rank">3</span><span class="av av-3 sm">JL</span><span class="b-name">You</span><span class="b-xp">2,190 XP</span></div>
-          </div>
-        </article>
-
-        <article class="card bento-full reveal">
+        <article class="card bento-wide reveal">
           <div class="bento-copy">
             <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>
-            <h3>Certificates employers can actually verify</h3>
-            <p>Every credential links to the graded labs and projects behind it. Proof of skill, not proof of attendance.</p>
+            <h3>25-minute exam simulator &amp; cheat sheet</h3>
+            <p>Hide step-by-step blueprints, filter across Labs 1&ndash;8.1, Mid &amp; Quizzes, or Labs 10&ndash;14, check every required code pattern instantly, and revise the survival sheet 10 minutes before your test.</p>
+            <div class="btn-row" style="margin-top:16px;">
+              <a class="btn btn-primary btn-sm" href="app.html?view=exam-sim">Launch Exam Simulator</a>
+              <a class="btn btn-ghost btn-sm" href="papers/AL2002_Manuals_Quizzes_Mid.pdf" target="_blank" rel="noopener">View Manuals PDF</a>
+            </div>
           </div>
-          <div class="cert-card">
+          <div class="cert-mock">
             <div class="cert-head">
               <span class="brand mini"><span class="brand-mark sm"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5c.8 3.4 4.2 5.1 4.2 9.3a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.6 1.7-3.4 0 1.7.8 2.6 1.7 2.6 0-2.6-.9-4.3.8-8.5Z" fill="#fff"/></svg></span><span class="brand-word sm">mythic<span class="brand-grad">mastery</span></span></span>
-              <span class="verified-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Verified</span>
+              <span class="verified-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Exam Ready</span>
             </div>
-            <p class="cert-kicker">VERIFIED SKILL</p>
-            <h4>Deep Learning Foundations</h4>
-            <p class="cert-sub">Awarded to Priya Sharma &middot; Jun 2025</p>
+            <h4>AL-2002 &middot; Complete Lab &amp; Exam Practice</h4>
+            <p class="cert-sub">Every lab includes Learn, Paper &amp; Guide, Quiz, Drill, and Full Code</p>
             <div class="cert-stats">
-              <div><strong>20</strong><span>labs &amp; exams</span></div>
-              <div><strong>3</strong><span>projects</span></div>
-              <div><strong>Top 6%</strong><span>cohort rank</span></div>
+              <div><strong>20</strong><span>modules</span></div>
+              <div><strong>55</strong><span>exercises</span></div>
+              <div><strong>$0</strong><span>forever</span></div>
             </div>
-            <p class="cert-foot">id &middot; mh-7f3a-91c2 &middot; view code <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></p>
+            <p class="cert-foot">open studio &middot; zero paywalls <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></p>
           </div>
         </article>
       </div>
@@ -278,33 +243,33 @@
   <section class="section" id="showcase">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="pill pill-violet"><span class="pill-dot"></span>INSIDE THE LAB</span>
-        <h2>Three environments.<br /><em class="serif-grad">One</em> place to grow.</h2>
-        <p>Every lab runs in a workspace designed for learning &mdash; not a tool built for engineers and handed to students.</p>
+        <span class="pill pill-violet"><span class="pill-dot"></span>INSIDE THE STUDIO</span>
+        <h2>Three views.<br /><em class="serif-grad">One</em> focused workflow.</h2>
+        <p>Every module pairs the exact lab or exam paper with explanations, interactive quizzes, drills, and runnable code.</p>
       </div>
 
       <div class="showcase-grid">
-        <div class="env-list reveal" role="tablist" aria-label="Environments">
+        <div class="env-list reveal" role="tablist" aria-label="Workspace views">
           <button class="env-item active" role="tab" aria-selected="true" data-env="notebook">
-            <span class="env-ico grad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></span>
-            <span class="env-text"><strong>Notebook Labs</strong><small>Code cells with checkpoints that grade themselves. Finish a cell, get instant feedback, unlock the next idea.</small></span>
+            <span class="env-ico grad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></span>
+            <span class="env-text"><strong>Question Paper &amp; Walkthroughs</strong><small>Read the verbatim lab manual, quiz, or mid-exam sheet beside plain-English reasoning and exact page links to the PDF.</small></span>
             <span class="env-bar"><i style="--w:100%"></i></span>
           </button>
           <button class="env-item" role="tab" aria-selected="false" data-env="studio">
-            <span class="env-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
-            <span class="env-text"><strong>Model Studio</strong><small>Drag, drop and compare architectures. Swap a layer, retrain, and watch the curves move.</small></span>
+            <span class="env-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 17 4-4-4-4M13 17h4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span>
+            <span class="env-text"><strong>Code Editor &amp; Local Runner</strong><small>Write full scripts from memory, inject mini synthetic CSV/image data offline, check exam rubrics, and run Python locally.</small></span>
           </button>
           <button class="env-item" role="tab" aria-selected="false" data-env="arena">
             <span class="env-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
-            <span class="env-text"><strong>Prompt Arena</strong><small>Battle prompts side-by-side and learn what actually makes a model obey.</small></span>
+            <span class="env-text"><strong>AI Tutor &amp; Paste-Any-Lab</strong><small>Paste a new lab manual or `.docx`, extract tasks automatically, or review errors with an AI tutor that explains before coding.</small></span>
           </button>
         </div>
 
         <div class="window reveal" id="envWindow">
           <div class="window-head">
             <span class="dots"><i></i><i></i><i></i></span>
-            <span class="window-url" id="envUrl">mythicmastery.ai/lab/notebook</span>
-            <span class="autosave">autosaved</span>
+            <span class="window-url" id="envUrl">app.html?view=lab&amp;id=mid-exam</span>
+            <span class="autosave">saved locally</span>
           </div>
           <div class="window-body" id="envBody"></div>
         </div>
@@ -316,39 +281,39 @@
   <section class="section" id="path">
     <div class="wrap path-grid">
       <div class="path-copy">
-        <span class="pill pill-amber reveal"><span class="pill-dot"></span>THE PATH</span>
-        <h2 class="reveal">From zero to <em class="serif-grad">deployed</em><br />in ten weeks.</h2>
-        <p class="reveal">A sequenced path, so every lab builds on the last. No guessing what to learn next.</p>
+        <span class="pill pill-amber reveal"><span class="pill-dot"></span>THE ROADMAP</span>
+        <h2 class="reveal">From C++ basics to <em class="serif-grad">full exam scripts</em>.</h2>
+        <p class="reveal">A structured sequence following the complete AL-2002 syllabus, so every lab builds naturally on the previous one.</p>
         <ol class="timeline">
           <li class="reveal">
             <span class="tl-num">1</span>
-            <div><p class="tl-weeks">WEEKS 1&ndash;2</p><h3>Foundations</h3>
-              <p>Python for data, NumPy intuition, and the math you actually need &mdash; taught through code, not chalk.</p>
-              <div class="tags"><span>Python</span><span>NumPy</span><span>Linear algebra</span></div></div>
+            <div><p class="tl-weeks">STAGE 0 &middot; BRIDGE (7 LESSONS)</p><h3>Python &amp; Data Foundations</h3>
+              <p>Translate C++ intuition into Python f-strings, list slicing, classes, NumPy axes, Pandas cleaning, and the 6-step ML pipeline.</p>
+              <div class="tags"><span>Python</span><span>NumPy</span><span>Pandas</span></div></div>
           </li>
           <li class="reveal">
             <span class="tl-num">2</span>
-            <div><p class="tl-weeks">WEEKS 3&ndash;4</p><h3>Classical ML</h3>
-              <p>Regression, trees and clustering from scratch. Build intuition for bias, variance and evaluation.</p>
-              <div class="tags"><span>scikit-learn</span><span>Evaluation</span><span>Feature engineering</span></div></div>
+            <div><p class="tl-weeks">LABS 1&ndash;4</p><h3>Collections, EDA &amp; Search</h3>
+              <p>Menu-driven systems, Student/Iris analysis with Matplotlib, Blind Search (BFS, DFS, UCS, IDS), and Informed Search (GBFS &amp; A*).</p>
+              <div class="tags"><span>BFS / DFS / UCS / IDS</span><span>GBFS &amp; A*</span><span>EDA</span></div></div>
           </li>
           <li class="reveal">
             <span class="tl-num">3</span>
-            <div><p class="tl-weeks">WEEKS 5&ndash;6</p><h3>Deep Learning</h3>
-              <p>Backprop by hand, then PyTorch. Train CNNs on a real GPU and learn to read a loss curve like a story.</p>
-              <div class="tags"><span>PyTorch</span><span>CNNs</span><span>Optimization</span></div></div>
+            <div><p class="tl-weeks">LABS 5&ndash;7 (V1 &amp; V2)</p><h3>Adversarial &amp; Evolutionary Search</h3>
+              <p>Minimax Tic-Tac-Toe, Alpha-Beta pruning, Random-Restart Hill Climbing, and Genetic Algorithms with Roulette, Tournament &amp; Rank selection.</p>
+              <div class="tags"><span>Alpha-Beta</span><span>Hill Climbing</span><span>Genetic Algorithms</span></div></div>
           </li>
           <li class="reveal">
             <span class="tl-num">4</span>
-            <div><p class="tl-weeks">WEEKS 7&ndash;8</p><h3>Ensembles &amp; XAI</h3>
-              <p>Voting, blending and stacking &mdash; then explain your model with LIME and SHAP like an auditor.</p>
-              <div class="tags"><span>Stacking</span><span>LIME</span><span>SHAP</span></div></div>
+            <div><p class="tl-weeks">LAB 8, 8.1, MID &amp; QUIZZES 1&ndash;3</p><h3>Preprocessing &amp; Exam Assessments</h3>
+              <p>IQR outlier clipping, scaling, encoding, leakage-free pipelines, QoS A*, Alpha-Beta leaf counting, Loan Approval ML, and Chest X-Ray CNNs.</p>
+              <div class="tags"><span>Zero Leakage</span><span>Mid Exam</span><span>Quizzes 1&ndash;3</span></div></div>
           </li>
           <li class="reveal">
             <span class="tl-num">5</span>
-            <div><p class="tl-weeks">WEEKS 9&ndash;10</p><h3>Capstone &amp; Exam</h3>
-              <p>Full-length exam code under a 25-minute timer, rubric-graded, until writing it cold feels boring.</p>
-              <div class="tags"><span>Exam simulator</span><span>Rubrics</span><span>Capstone</span></div></div>
+            <div><p class="tl-weeks">LABS 10&ndash;14 &amp; SIMULATOR</p><h3>Deep Learning, XAI &amp; Clustering</h3>
+              <p>Perceptrons, K-Fold CV &amp; Dropout, LIME/SHAP, Voting/Blending/Stacking, PyTorch CNNs, K-Means from scratch, and timed exam practice.</p>
+              <div class="tags"><span>PyTorch &amp; Keras</span><span>LIME / SHAP</span><span>55-Q Simulator</span></div></div>
           </li>
         </ol>
       </div>
@@ -366,94 +331,80 @@
               <path d="M-20 280 C 160 220, 320 300, 480 240 S 600 190, 640 200" fill="none" stroke="url(#stream1)" stroke-width="1.5" opacity=".6"/>
             </svg>
           </div>
-          <div class="art-pills"><span>3+ deployed projects</span><span>1 verified credential</span><span>Cohort demo day</span></div>
-          <h3>Week 10: you present a model you trained to people who hire.</h3>
+          <div class="art-pills"><span>Original PDF &amp; specs</span><span>Walkthroughs</span><span>Local Python</span></div>
+          <h3>Understand the logic first, trace the paper, then write the code cold.</h3>
         </div>
         <div class="side-rows">
           <div class="side-row reveal">
             <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-            <div><h3>Built around student life</h3><p>20-minute labs fit between classes. Pause anytime, pick up on any device, keep your streak.</p></div>
+            <div><h3>Saves progress in your browser</h3><p>Drafts, quiz completions, XP, and daily goals persist automatically in <code class="inline-code">localStorage</code> &mdash; no login needed.</p></div>
           </div>
           <div class="side-row reveal">
             <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5A3.5 3.5 0 0 0 6 6c-1.9.3-3 1.9-3 3.7 0 1 .4 1.9 1 2.6A3.5 3.5 0 0 0 6 18.5c.6 1.8 2.2 3 4 3V2.5Z"/><path d="M14.5 2.5A3.5 3.5 0 0 1 18 6c1.9.3 3 1.9 3 3.7 0 1-.4 1.9-1 2.6a3.5 3.5 0 0 1-2 6.2c-.6 1.8-2.2 3-4 3V2.5Z"/></svg></span>
-            <div><h3>Learning that sticks</h3><p>Build &rarr; break &rarr; fix beats passive watching. Our learners retain 3&times; more at the 30-day mark.</p></div>
+            <div><h3>Explanations before code</h3><p>Every lab pairs the official problem statement with intuition, edge cases, and common pitfalls before showing the reference solution.</p></div>
           </div>
           <div class="side-row reveal">
-            <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
-            <div><h3>Outcomes you can show</h3><p>Finish with 3+ deployed projects, a verified credential and a portfolio page recruiters open.</p></div>
+            <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></span>
+            <div><h3>Works static or with local Python</h3><p>Browse lessons, papers, quizzes, drills, rubrics, and AI tutoring on any static host, or run real Python locally with <code class="inline-code">server.py</code>.</p></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= STORIES ================= -->
-  <section class="section" id="stories">
+  <!-- ================= OPEN SOURCE & CONTRIBUTORS ================= -->
+  <section class="section" id="community">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="pill pill-amber"><span class="pill-dot"></span>STUDENT STORIES</span>
-        <h2>Built by students<br />who were <em class="serif-grad">stuck</em> too.</h2>
-        <p>48,000 learners. One recurring theme: it finally clicked once they started building.</p>
+        <span class="pill pill-violet"><span class="pill-dot"></span>OPEN SOURCE &amp; COLLABORATION</span>
+        <h2>Built in the open.<br /><em class="serif-grad">Improved</em> by contributors.</h2>
+        <p>Spot a typo in a question paper, a better edge-case explanation, or want to add another lab manual? Fork the repository, submit a Pull Request, and help the next wave of students.</p>
       </div>
-      <div class="quote-card reveal">
-        <span class="quote-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 8H6a4 4 0 0 0-4 4v6h7v-7H6.5A2.5 2.5 0 0 1 9 8.5V8h1Zm12 0h-4a4 4 0 0 0-4 4v6h7v-7h-2.5A2.5 2.5 0 0 1 21 8.5V8h1Z"/></svg></span>
-        <blockquote id="quoteText">&ldquo;I&rsquo;d watched twenty hours of ML videos and still couldn&rsquo;t train a model. Two weekends on MythicMastery and I had a working X-ray classifier deployed with a link in my r&eacute;sum&eacute;. The difference is doing.&rdquo;</blockquote>
-        <div class="quote-author">
-          <span class="av av-1 lg" id="quoteAv">PS</span>
-          <strong id="quoteName">Priya Sharma</strong>
-          <span id="quoteRole">CS sophomore &middot; IIT Delhi</span>
-          <span class="stars sm" aria-label="5 out of 5 stars">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>
-          </span>
-        </div>
-        <div class="quote-nav">
-          <button class="q-btn" id="quotePrev" aria-label="Previous story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-          <span class="q-dots" id="quoteDots"></span>
-          <button class="q-btn" id="quoteNext" aria-label="Next story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+
+      <div class="quote-card reveal" style="text-align:center;">
+        <blockquote>
+          &ldquo;Education grows stronger when students share clearer explanations, cleaner reference code, and honest edge cases. Every Pull Request makes this studio sharper for everyone after you.&rdquo;
+        </blockquote>
+        <div class="contrib-actions">
+          <a class="btn btn-primary" href="https://github.com/ahmykhan/MythicMasteryAI" target="_blank" rel="noopener">
+            View GitHub Repo
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/ahmykhan/MythicMasteryAI/pulls" target="_blank" rel="noopener">Open a Pull Request</a>
+          <a class="btn btn-ghost" href="https://github.com/ahmykhan/MythicMasteryAI/issues" target="_blank" rel="noopener">Report Issue / Suggest Fix</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= PRICING ================= -->
+  <!-- ================= PRICING (FREE FOREVER) ================= -->
   <section class="section" id="pricing">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="pill pill-amber"><span class="pill-dot"></span>PRICING</span>
-        <h2>Priced for a <em class="serif-grad">student</em> budget.</h2>
-        <p>Start free. Upgrade when you&rsquo;re ready to go deeper. Cancel in two clicks &mdash; we&rsquo;d rather earn you back.</p>
-        <div class="billing-toggle" role="group" aria-label="Billing period">
-          <button id="billMonthly" aria-pressed="false">Monthly</button>
-          <button id="billYearly" class="on" aria-pressed="true">Yearly <span class="save-tag">&minus;25%</span></button>
-        </div>
+        <span class="pill pill-amber"><span class="pill-dot"></span>OUR MISSION &middot; ZERO PAYWALLS</span>
+        <h2>Free forever, by <em class="serif-grad">principle</em>.</h2>
+        <p>Our goal is to keep deep, practical Artificial Intelligence education genuinely free, transparent, and open to every learner &mdash; no subscriptions, no locked quizzes, no credit cards.</p>
       </div>
-      <div class="pricing-grid">
-        <article class="price-card reveal">
-          <h3>Explorer</h3><p class="price-sub">Start building today. No card, no catch.</p>
-          <p class="price"><strong>$0</strong><span>/ month</span></p>
-          <p class="price-note">Free forever</p>
-          <a class="btn btn-dark btn-block" href="app.html">Start free <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <ul class="ticks">
-            <li>8 starter labs</li><li>2 GPU hours / month</li><li>AI mentor &middot; 25 messages a day</li><li>Community study rooms</li><li>Public portfolio page</li>
-          </ul>
-        </article>
+
+      <div class="pricing-single">
         <article class="price-card featured reveal">
-          <span class="popular-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/></svg>Most popular</span>
-          <h3>Pro</h3><p class="price-sub">For students serious about shipping.</p>
-          <p class="price"><strong id="proPrice">$9</strong><span>/ month</span></p>
-          <p class="price-note" id="proNote">Billed $108 yearly &middot; 7-day free trial</p>
-          <a class="btn btn-primary btn-block" href="app.html">Start 7-day free trial <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <ul class="ticks">
-            <li>All 40+ labs, new ones every month</li><li>30 GPU hours / month + priority queue</li><li>Unlimited AI mentor</li><li>Model Studio &amp; Prompt Arena</li><li>Verified, code-linked certificates</li><li>Cohort challenges &amp; leaderboards</li><li>Capstone review by a human mentor</li>
-          </ul>
-        </article>
-        <article class="price-card reveal">
-          <h3>Campus</h3><p class="price-sub">For clubs, courses and whole departments.</p>
-          <p class="price"><strong>from <span id="campusPrice">$4</span></strong><span>per student / month</span></p>
-          <p class="price-note">Volume pricing &middot; invoice &amp; PO friendly</p>
-          <a class="btn btn-dark btn-block" href="app.html">Talk to us <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <ul class="ticks">
-            <li>Everything in Pro for every member</li><li>Instructor dashboard &amp; analytics</li><li>Private cohorts &amp; custom labs</li><li>LMS integration (Canvas, Moodle)</li><li>SSO &amp; roster sync</li><li>Dedicated success manager</li>
+          <span class="popular-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/></svg>100% Open Access</span>
+          <h3>Forever Free</h3>
+          <p class="price-sub">Built so curiosity and effort &mdash; not a subscription &mdash; decide how far you go.</p>
+          <p class="price"><strong>$0</strong><span>/ forever &middot; every feature unlocked</span></p>
+          <p class="price-note">No sign-up gate &middot; Clone it, host it statically, or run it locally</p>
+          <a class="btn btn-primary btn-block" href="app.html">Start Learning Free
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <ul class="ticks ticks-cols">
+            <li>All 20 AL-2002 Labs, Quizzes &amp; Mid Exam</li>
+            <li>7 C++-to-Python Bridge lessons</li>
+            <li>Original Question Papers &amp; PDF manual attached</li>
+            <li>Detailed step-by-step walkthroughs</li>
+            <li>55-question 25-minute Exam Simulator</li>
+            <li>Complete Survival Cheat Sheet</li>
+            <li>Local Python execution + inline plots</li>
+            <li>AI Tutor (free preset or your own API key)</li>
           </ul>
         </article>
       </div>
@@ -466,8 +417,11 @@
       <div class="faq-copy">
         <span class="pill pill-violet reveal"><span class="pill-dot"></span>FAQ</span>
         <h2 class="reveal">Questions, <em class="serif-grad">answered.</em></h2>
-        <p class="reveal">Everything students ask before their first lab. Still curious? Our team replies in under a day.</p>
-        <a class="btn btn-ghost reveal" href="app.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>Chat with the team</a>
+        <p class="reveal">Honest answers about how the studio works, what runs locally, and how you can contribute.</p>
+        <a class="btn btn-ghost reveal" href="https://github.com/ahmykhan/MythicMasteryAI/issues" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+          Ask or report on GitHub
+        </a>
       </div>
       <div class="faq-list reveal" id="faqList"></div>
     </div>
@@ -479,30 +433,29 @@
       <div class="cta-card reveal">
         <canvas class="sphere-canvas cta-sphere" data-sphere aria-hidden="true"></canvas>
         <div class="cta-copy">
-          <p class="eyebrow">YOUR FIRST LAB IS WAITING</p>
-          <h2>Stop watching<br />AI happen. <em class="serif-grad">Start<br />forging</em> it tonight.</h2>
-          <p>Join 48,000+ students training real models on MythicMastery. Free GPU hours, an AI mentor and your first deployed project &mdash; before the week is out.</p>
-          <form class="cta-form" id="ctaForm">
-            <label class="sr-only" for="ctaEmail">University email</label>
-            <input id="ctaEmail" type="email" placeholder="you@university.edu" autocomplete="email" required />
-            <button class="btn btn-primary" type="submit">Start free
+          <p class="eyebrow">OPEN LAB STUDIO</p>
+          <h2>Read the paper.<br />Trace the logic.<br /><em class="serif-grad">Write it cold.</em></h2>
+          <p>Open any lab, quiz, or mid-exam paper right in your browser &mdash; completely free, forever.</p>
+          <div class="hero-ctas" style="margin-top:24px;">
+            <a class="btn btn-primary btn-lg" href="app.html">Open Lab Studio
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-          </form>
-          <p class="cta-micro">No credit card. Cancel anytime. Student-friendly forever.</p>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="papers/AL2002_Manuals_Quizzes_Mid.pdf" target="_blank" rel="noopener">View Manuals PDF</a>
+          </div>
+          <p class="cta-micro">Open-source at <a href="https://github.com/ahmykhan/MythicMasteryAI" target="_blank" rel="noopener" style="color:var(--ember-300); text-decoration:underline;">github.com/ahmykhan/MythicMasteryAI</a></p>
         </div>
         <div class="cta-cards">
           <div class="glass-row">
-            <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span>
-            <div><h3>GPU ready in seconds</h3><p>2 free hours every month, no setup.</p></div>
+            <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></span>
+            <div><h3>Original papers included</h3><p>Every lab, quiz, and mid exam plus walkthroughs.</p></div>
           </div>
           <div class="glass-row">
-            <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8s-4 0-5.5-1.5A2.5 2.5 0 0 1 9 2c2 0 3 2 3 6Zm0 0s4 0 5.5-1.5A2.5 2.5 0 0 0 15 2c-2 0-3 2-3 6Z"/></svg></span>
-            <div><h3>Pro trial included</h3><p>7 days of everything, on us.</p></div>
+            <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 17 4-4-4-4M13 17h4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span>
+            <div><h3>Runs Python locally</h3><p>Execute scripts &amp; view plots via server.py.</p></div>
           </div>
           <div class="glass-row">
             <span class="icon-tile tile-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/></svg></span>
-            <div><h3>Your work is yours</h3><p>Projects &amp; certificates stay forever.</p></div>
+            <div><h3>Free forever ($0)</h3><p>Open-source learning with zero paywalls.</p></div>
           </div>
         </div>
       </div>
@@ -518,39 +471,57 @@
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5c.8 3.4 4.2 5.1 4.2 9.3a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.6 1.7-3.4 0 1.7.8 2.6 1.7 2.6 0-2.6-.9-4.3.8-8.5Z" fill="#fff"/></svg></span>
           <span class="brand-word">mythic<span class="brand-grad">mastery</span></span>
         </a>
-        <p>The hands-on Artificial Intelligence lab for students. Real GPUs, real projects, and a mentor that teaches instead of tells.</p>
+        <p>A free, open-source Artificial Intelligence lab studio covering AL-2002 from Python basics to CNNs and Clustering.</p>
         <div class="socials">
-          <a href="#top" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.2l7.3-8.3L1 2h6.5l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20Z"/></svg></a>
-          <a href="#top" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
-          <a href="#top" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.3-.4-4.8a2.5 2.5 0 0 0-1.8-1.8C19.3 5 12 5 12 5s-7.3 0-8.8.4A2.5 2.5 0 0 0 1.4 7.2C1 8.7 1 12 1 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.8 1.8c1.5.4 8.8.4 8.8.4s7.3 0 8.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.5.4-4.8.4-4.8ZM9.8 15.5v-7l6 3.5-6 3.5Z"/></svg></a>
-          <a href="#top" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21h-4V9Z"/></svg></a>
+          <a href="https://github.com/ahmykhan/MythicMasteryAI" target="_blank" rel="noopener" aria-label="GitHub Repository" title="GitHub Repository">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>
+          </a>
         </div>
-        <span class="status-pill"><i></i>All systems operational &middot; GPU queue: 0s</span>
+        <span class="status-pill"><i></i>Free &amp; Open Source &middot; Static + Local Python</span>
       </div>
-      <nav class="footer-col" aria-label="Learn">
-        <h3>Learn</h3>
-        <a href="app.html">All labs</a><a href="#path">Learning path</a><a href="#showcase">Model Studio</a><a href="#showcase">Prompt Arena</a><a href="#path">Capstone projects</a><a href="#product">Certificates</a>
+      <nav class="footer-col" aria-label="Studio">
+        <h3>Studio</h3>
+        <a href="app.html">Home &amp; All Labs</a>
+        <a href="app.html?view=exam-sim">Exam Simulator (55)</a>
+        <a href="app.html?view=cheatsheet">Survival Cheat Sheet</a>
+        <a href="app.html?view=tutor">AI Tutor</a>
+        <a href="app.html?view=paste-lab">Paste Any Lab</a>
       </nav>
-      <nav class="footer-col" aria-label="Students">
-        <h3>Students</h3>
-        <a href="#pricing">Pricing</a><a href="#pricing">Student discounts</a><a href="#product">Cohorts &amp; challenges</a><a href="#product">Portfolio pages</a><a href="#stories">Community</a><a href="#stories">Showcase</a>
+      <nav class="footer-col" aria-label="Curriculum">
+        <h3>Curriculum</h3>
+        <a href="app.html?view=bridge&id=bridge-1">Stage 0 Bridge (7)</a>
+        <a href="app.html?view=lab&id=lab-1">Labs 1&ndash;8.1 (10)</a>
+        <a href="app.html?view=lab&id=mid-exam">Mid Exam &amp; Quiz 1</a>
+        <a href="app.html?view=lab&id=quiz-1">Fall Quizzes 1&ndash;3</a>
+        <a href="app.html?view=lab&id=lab-10">Labs 10&ndash;14 (6)</a>
       </nav>
-      <nav class="footer-col" aria-label="Campus">
-        <h3>Campus</h3>
-        <a href="#pricing">For AI clubs</a><a href="#pricing">For instructors</a><a href="#pricing">LMS integration</a><a href="#pricing">Pilot program</a><a href="#stories">Case studies</a><a href="#faq">Contact sales</a>
+      <nav class="footer-col" aria-label="Papers">
+        <h3>Papers</h3>
+        <a href="papers/AL2002_Manuals_Quizzes_Mid.pdf" target="_blank" rel="noopener">Labs 1&ndash;8, Quizzes &amp; Mid PDF</a>
+        <a href="papers/AL2002_Labs_10_to_14_Manuals.pdf" target="_blank" rel="noopener">Labs 10&ndash;14 Manuals PDF</a>
+        <a href="papers/AL2002_Manuals_Quizzes_Mid.pdf#page=164" target="_blank" rel="noopener">Mid Exam Paper</a>
+        <a href="papers/AL2002_Manuals_Quizzes_Mid.pdf#page=64" target="_blank" rel="noopener">Quiz 1 Paper</a>
+        <a href="papers/AL2002_Manuals_Quizzes_Mid.pdf#page=161" target="_blank" rel="noopener">Quiz 2 Paper</a>
+        <a href="papers/AL2002_Manuals_Quizzes_Mid.pdf#page=158" target="_blank" rel="noopener">Quiz 3 Paper</a>
       </nav>
-      <nav class="footer-col" aria-label="Company">
-        <h3>Company</h3>
-        <a href="#top">About</a><a href="#stories">Blog</a><a href="#top">Careers</a><a href="#top">Press kit</a><a href="#faq">Privacy</a><a href="#faq">Terms</a>
+      <nav class="footer-col" aria-label="Contribute">
+        <h3>Contribute</h3>
+        <a href="https://github.com/ahmykhan/MythicMasteryAI" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/ahmykhan/MythicMasteryAI/pulls" target="_blank" rel="noopener">Pull Requests</a>
+        <a href="https://github.com/ahmykhan/MythicMasteryAI/issues" target="_blank" rel="noopener">Report an Issue</a>
+        <a href="#pricing">Our Free Mission</a>
+        <a href="#faq">FAQ</a>
       </nav>
     </div>
     <div class="wrap footer-base">
-      <span>&copy; <span id="year">2026</span> mythicmastery, Inc. All rights reserved.</span>
-      <span>Forged with <span class="flame-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5c.8 3.4 4.2 5.1 4.2 9.3a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.6 1.7-3.4 0 1.7.8 2.6 1.7 2.6 0-2.6-.9-4.3.8-8.5Z" fill="currentColor"/></svg></span> by students, for students.</span>
+      <span>&copy; <span id="year">2026</span> MythicMastery AI &middot; Open Source Educational Project</span>
+      <span>Built for students, free forever &mdash; contributions welcome on GitHub.</span>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="landing.js"></script>
+  <script src="vendor/pdfjs/pdf.min.js?v=20261205f"></script>
+  <script src="pdf-viewer.js?v=20261205f"></script>
+  <script src="landing.js?v=20261205f"></script>
 </body>
 </html>

@@ -1,15 +1,15 @@
-/* Labs 1-8, §8.1 Indexing & Slicing + Lab 8.1, Lab 7 (v1 & v2), Mid Exam & Fall 2026 Quizzes.
+/* Labs 1-8, Part 8.1 Indexing & Slicing + Lab 8.1, Lab 7 (v1 & v2), Mid Exam & Fall 2026 Quizzes.
    Loaded AFTER data_labs.js so the merge below prepends these modules in sidebar order. */
 window.EARLY_LAB_MODULES = [
   {
     id: "lab-1",
-    badge: "Lab 1 & §8.1 • AL-2002",
-    title: "Python Basics, §8.1 Indexing & Slicing, Collections & Functions",
-    subtitle: "Data types, typecasting, operators, if-else, loops, functions, lists & §8.1 indexing/slicing, tuples, dictionaries and sets — the exact Lab 1 manual.",
+    badge: "Lab 1 & Part 8.1 • AL-2002",
+    title: "Python Basics, Part 8.1 Indexing & Slicing, Collections & Functions",
+    subtitle: "Data types, typecasting, operators, if-else, loops, functions, lists & Part 8.1 indexing/slicing, tuples, dictionaries and sets — the exact Lab 1 manual.",
     sourceFile: "Lab Manual 01 (PDF)",
     concepts: [
       {
-        heading: "1. Data Types & Typecasting (Manual §3)",
+        heading: "1. Data Types & Typecasting (Manual Part 3)",
         bullets: [
           "Python's built-in types: **numeric** (`int`, `float`, `complex`), **sequence** (`str`, `list`, `tuple`, `range`), **mapping** (`dict`), **set** (`set`, `frozenset`), plus `bool` and `None`.",
           "Typecasting converts between types: `int()`, `float()`, `str()`. Casting a float to `int` **truncates** (loses the fractional part); casting `'132'` to `int` parses it — while `int('13.2')` raises `ValueError`.",
@@ -22,7 +22,7 @@ s = '132'
 print(int(s) + 8)    # 140  (parsed, then added)`
       },
       {
-        heading: "2. Operators: Math, Comparison & Boolean (Manual §4)",
+        heading: "2. Operators: Math, Comparison & Boolean (Manual Part 4)",
         table: {
           headers: ["Operator", "Meaning", "Example"],
           rows: [
@@ -40,7 +40,7 @@ print(int(s) + 8)    # 140  (parsed, then added)`
         ]
       },
       {
-        heading: "3. Conditionals, Loops & Functions (Manual §§5–7)",
+        heading: "3. Conditionals, Loops & Functions (Manual Sections 5–7)",
         bullets: [
           "`if / elif / else` for multi-branch decisions; `while` for condition loops; `for` + `range()` for counted loops. `break` exits, `continue` skips to next iteration.",
           "Functions bundle reusable logic: `def name(params): ... return value`. Functions without `return` return `None`.",
@@ -54,7 +54,7 @@ print(int(s) + 8)    # 140  (parsed, then added)`
     return "Zero"`
       },
       {
-        heading: "4. Python Lists & §8.1 Indexing & Slicing Examples (Manual §§8–8.4)",
+        heading: "4. Python Lists & Part 8.1 Indexing & Slicing Examples (Manual Sections 8–8.4)",
         table: {
           headers: ["Expression (planets = 8 items)", "Meaning", "Result"],
           rows: [
@@ -67,9 +67,9 @@ print(int(s) + 8)    # 140  (parsed, then added)`
           ]
         },
         bullets: [
-          "**§8.2 Modification**: lists are mutable — `planets[3] = 'Malacandra'`, or slice assignment `planets[:3] = ['Mur', 'Vee', 'Ur']`.",
-          "**§8.3 List functions**: `len(planets)`, `sorted(planets)`, `sum()`, `max()`, `.append()`, `.pop()`, `del a[2:4]`, `.index('Earth')`, `'Earth' in planets`.",
-          "**§8.4 List comprehensions**: `[n**2 for n in range(10)]`, `[p.upper() + '!' for p in planets if len(p) < 6]`."
+          "**Part 8.2 Modification**: lists are mutable — `planets[3] = 'Malacandra'`, or slice assignment `planets[:3] = ['Mur', 'Vee', 'Ur']`.",
+          "**Part 8.3 List functions**: `len(planets)`, `sorted(planets)`, `sum()`, `max()`, `.append()`, `.pop()`, `del a[2:4]`, `.index('Earth')`, `'Earth' in planets`.",
+          "**Part 8.4 List comprehensions**: `[n**2 for n in range(10)]`, `[p.upper() + '!' for p in planets if len(p) < 6]`."
         ],
         code: `planets = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']
 print(planets[0], planets[-1])     # Mercury Neptune
@@ -81,7 +81,7 @@ short_shout = [p.upper() + '!' for p in planets if len(p) < 6]
 print(short_shout)                 # ['VENUS!', 'EARTH!', 'MARS!']`
       },
       {
-        heading: "5. Tuples, Dictionaries & Sets (Manual §§9–11)",
+        heading: "5. Tuples, Dictionaries & Sets (Manual Sections 9–11)",
         table: {
           headers: ["Structure", "Ordered?", "Mutable?", "Best for"],
           rows: [
@@ -105,7 +105,7 @@ print(short_shout)                 # ['VENUS!', 'EARTH!', 'MARS!']`
         explain: "Casting float to int truncates toward zero — it does not round."
       },
       {
-        q: "For planets = ['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'], what does planets[1:-1] return (§8.1)?",
+        q: "For planets = ['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune'], what does planets[1:-1] return (Part 8.1)?",
         options: [
           "['Mercury', 'Neptune']",
           "All planets except the first and last",
@@ -116,7 +116,7 @@ print(short_shout)                 # ['VENUS!', 'EARTH!', 'MARS!']`
         explain: "Start=1 skips index 0 ('Mercury') and stop=-1 excludes the last item ('Neptune')."
       },
       {
-        q: "For the same 8-planet list, what does planets[-3:] return (§8.1)?",
+        q: "For the same 8-planet list, what does planets[-3:] return (Part 8.1)?",
         options: [
           "['Mercury', 'Venus', 'Earth']",
           "['Saturn', 'Uranus', 'Neptune']",
@@ -140,8 +140,8 @@ print(short_shout)                 # ['VENUS!', 'EARTH!', 'MARS!']`
       }
     ],
     drill: {
-      title: "§8.1 Slicing + Deduplicate & Summarize",
-      prompt: "Fill in the 4 blanks covering §8.1 list slicing, set deduplication, classification and tuple return.",
+      title: "Part 8.1 Slicing + Deduplicate & Summarize",
+      prompt: "Fill in the 4 blanks covering Part 8.1 list slicing, set deduplication, classification and tuple return.",
       template: `planets = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']
 last_three = planets[___:]
 
@@ -158,7 +158,7 @@ def classify_number(n):
 def summarize(nums):
     return (max(nums), min(nums), sum(nums) / ___)`,
       blanks: [
-        { id: 0, answer: "-3", accept: ["-3"], hint: "Negative slice index for last 3 items (§8.1)" },
+        { id: 0, answer: "-3", accept: ["-3"], hint: "Negative slice index for last 3 items (Part 8.1)" },
         { id: 1, answer: "set", accept: ["set"], hint: "Deduplicate with a set" },
         { id: 2, answer: '"Zero"', accept: ['"Zero"', "'Zero'"], hint: "The n == 0 case" },
         { id: 3, answer: "len(nums)", accept: ["len(nums)"], hint: "Average = sum / count" }
@@ -167,8 +167,8 @@ def summarize(nums):
     exercises: [
       {
         id: "lab1-q0",
-        title: "§8.1: List Indexing, Slicing, Modification & Comprehensions",
-        prompt: "Using the Lab 1 §8–8.4 planets list: print first, second, last, and second-to-last planet using positive/negative indexing; slice first 3 (`[:3]`), index 3 onward (`[3:]`), all except first & last (`[1:-1]`), and last 3 (`[-3:]`); rename `'Mars'` to `'Malacandra'`, append `'Pluto'` and pop it back off; and use a list comprehension to build uppercase `'!'` names for planets shorter than 6 letters.",
+        title: "Part 8.1: List Indexing, Slicing, Modification & Comprehensions",
+        prompt: "Using the Lab 1 Parts 8–8.4 planets list: print first, second, last, and second-to-last planet using positive/negative indexing; slice first 3 (`[:3]`), index 3 onward (`[3:]`), all except first & last (`[1:-1]`), and last 3 (`[-3:]`); rename `'Mars'` to `'Malacandra'`, append `'Pluto'` and pop it back off; and use a list comprehension to build uppercase `'!'` names for planets shorter than 6 letters.",
         blueprint: [
           "Create the 8-element planets list",
           "Print planets[0], planets[1], planets[-1], planets[-2]",
@@ -178,28 +178,28 @@ def summarize(nums):
         ],
         starter: `planets = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']
 
-# Complete §§8.1–8.4 tasks below:
+# Complete Sections 8.1–8.4 tasks below:
 `,
         solution: `planets = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune']
 
-# §8.1 Indexing
+# Part 8.1 Indexing
 print("First:", planets[0], "| Second:", planets[1])
 print("Last:", planets[-1], "| Second-to-last:", planets[-2])
 
-# §8.1 Slicing
+# Part 8.1 Slicing
 print("First 3:", planets[:3])
 print("From index 3:", planets[3:])
 print("Middle (no ends):", planets[1:-1])
 print("Last 3:", planets[-3:])
 
-# §8.2 & §8.3 Modification and functions
+# Parts 8.2 & 8.3 Modification and functions
 planets[3] = 'Malacandra'
 print("Sorted:", sorted(planets))
 planets.append('Pluto')
 popped = planets.pop()
 print("Appended then popped:", popped)
 
-# §8.4 List comprehension
+# Part 8.4 List comprehension
 short_loud = [p.upper() + '!' for p in planets if len(p) < 6]
 print("Short (<6 chars) shouted:", short_loud)`,
         checks: [
@@ -670,7 +670,7 @@ while True:
     prerequisites: ["bridge-4", "bridge-5"],
     concepts: [
       {
-        heading: "1. NumPy: Arrays That Do Math on Everything (Manual §1.1)",
+        heading: "1. NumPy: Arrays That Do Math on Everything (Manual Part 1.1)",
         bullets: [
           "A NumPy array is a contiguous block of numbers: `np.array([1, 2, 3])`. Operations like `arr * 2` or `arr.mean()` apply to **every element at once**.",
           "Key ideas: `shape`, `axis` (0 = columns, 1 = rows), slicing `arr[1:3, 0]`, and broadcasting.",
@@ -684,7 +684,7 @@ print(np.median(marks))           # 78.0
 print(marks.max() - marks.min())  # 27  (range)`
       },
       {
-        heading: "2. Pandas: DataFrames = Dict of Named Columns (Manual §1.2)",
+        heading: "2. Pandas: DataFrames = Dict of Named Columns (Manual Part 1.2)",
         bullets: [
           "`pd.read_csv('file.csv')` loads a table into a **DataFrame**. Explore with `.head()`, `.tail()`, `.shape`, `.columns`, `.info()`, `.describe()`.",
           "Select columns with `df['col']` or `df[['a', 'b']]`. Filter rows: `df[df['Age'] > 30]`.",
@@ -693,7 +693,7 @@ print(marks.max() - marks.min())  # 27  (range)`
         ]
       },
       {
-        heading: "3. Dataset Handling: Attributes & Statistics (Manual §2)",
+        heading: "3. Dataset Handling: Attributes & Statistics (Manual Part 2)",
         table: {
           headers: ["Attribute type", "Meaning", "Example"],
           rows: [
@@ -708,7 +708,7 @@ print(marks.max() - marks.min())  # 27  (range)`
         ]
       },
       {
-        heading: "4. Matplotlib: Charts That Tell the Story (Manual §3)",
+        heading: "4. Matplotlib: Charts That Tell the Story (Manual Part 3)",
         bullets: [
           "`plt.bar(x, y)` for group comparisons; `plt.hist(data)` for distributions; `plt.scatter(x, y)` for two-variable relationships.",
           "Always include **title, x-label, y-label**, and legend/grid where appropriate."
@@ -1010,7 +1010,7 @@ print(f"Summary: 150 flowers, 4 measurements, 3 species; largest petals in {larg
     sourceFile: "Lab Manual 03 (PDF)",
     concepts: [
       {
-        heading: "1. Blind Search & State Spaces (Manual §1)",
+        heading: "1. Blind Search & State Spaces (Manual Part 1)",
         bullets: [
           "Blind (uninformed) search uses only the **initial state, goal state, and available actions** — no heuristic estimating distance to goal.",
           "A **state** represents a configuration; states connect through **actions** forming a tree or graph.",
@@ -1018,7 +1018,7 @@ print(f"Summary: 150 flowers, 4 measurements, 3 species; largest petals in {larg
         ]
       },
       {
-        heading: "2. Python Tools: Classes, Stacks, Queues, Priority Queues (Manual §2)",
+        heading: "2. Python Tools: Classes, Stacks, Queues, Priority Queues (Manual Part 2)",
         bullets: [
           "Wrap each state in a **Node class** (`state, parent, cost`) — and add `__lt__` when putting Nodes in `heapq`!",
           "**Queue (FIFO)** -> BFS: `collections.deque` (`append` / `popleft`).",
@@ -1428,14 +1428,14 @@ print("Nodes explored per depth limit:", counts)`,
     sourceFile: "Lab Manual 04 (PDF)",
     concepts: [
       {
-        heading: "1. What Is a Heuristic? (Manual §1.1)",
+        heading: "1. What Is a Heuristic? (Manual Part 1.1)",
         bullets: [
           "A heuristic `h(n)` **estimates** the remaining cost from node `n` to the goal.",
           "Examples: straight-line distance for maps, misplaced tiles for 8-puzzle, **Manhattan distance** `|x1-x2| + |y1-y2|` for 4-way grid movement."
         ]
       },
       {
-        heading: "2. Greedy Best-First Search vs A* (Manual §1.2)",
+        heading: "2. Greedy Best-First Search vs A* (Manual Part 1.2)",
         table: {
           headers: ["Algorithm", "Evaluation f(n)", "Optimal?", "Complete?", "Memory"],
           rows: [
@@ -1715,14 +1715,14 @@ print("Fewer expansions:", "A*" if len(expanded) <= len(exp_gbfs) else "GBFS")`,
     sourceFile: "Lab Manual 05 (PDF)",
     concepts: [
       {
-        heading: "1. Game Playing in AI (Manual §1)",
+        heading: "1. Game Playing in AI (Manual Part 1)",
         bullets: [
           "Classical AI games are **two-player, turn-based, zero-sum**: MAX tries to maximize utility, MIN tries to minimize it.",
           "A **terminal state** ends the game; the **utility function** scores outcomes (e.g. X wins `+1`, O wins `-1`, draw `0`)."
         ]
       },
       {
-        heading: "2. Minimax: Assume Optimal Opponents (Manual §3)",
+        heading: "2. Minimax: Assume Optimal Opponents (Manual Part 3)",
         bullets: [
           "At **MAX nodes** take `max(children)`; at **MIN nodes** take `min(children)`; terminal states return `utility`.",
           "The root selects the move with the highest backed-up utility."
@@ -1735,7 +1735,7 @@ print("Fewer expansions:", "A*" if len(expanded) <= len(exp_gbfs) else "GBFS")`,
     return min(minimax(make_move(board, m), True) for m in moves(board))`
       },
       {
-        heading: "3. Alpha-Beta Pruning: Same Answer, Fewer Nodes (Manual §4)",
+        heading: "3. Alpha-Beta Pruning: Same Answer, Fewer Nodes (Manual Part 4)",
         bullets: [
           "Keep `alpha` (best MAX guarantee, initially `-inf`) and `beta` (best MIN guarantee, initially `+inf`).",
           "Update `alpha = max(alpha, best)` at MAX nodes and `beta = min(beta, best)` at MIN nodes. Whenever `alpha >= beta`, **prune** remaining children.",
@@ -1978,7 +1978,7 @@ print(f"Total Nodes Pruned = {pruned}")`,
     sourceFile: "Lab Manual 06 (PDF)",
     concepts: [
       {
-        heading: "1. Local Search & Hill Climbing (Manual §1)",
+        heading: "1. Local Search & Hill Climbing (Manual Part 1)",
         bullets: [
           "Local search keeps **only the current state** in memory and continuously moves in the direction of **increasing value** (or **decreasing cost**).",
           "Limitations: can get trapped at **local optima** (better than neighbors, not global best), **plateaus** (flat regions with equal values), and **ridges** (narrow diagonal paths unreachable via 4-way greedy moves)."
@@ -2284,7 +2284,7 @@ else:
     sourceFile: "Lab Manual 07 v1 (PDF)",
     concepts: [
       {
-        heading: "1. Genetic Algorithms: Evolution as Search (Manual §1)",
+        heading: "1. Genetic Algorithms: Evolution as Search (Manual Part 1)",
         bullets: [
           "A GA optimizes complex problems using evolutionary biology ideas: **population, fitness, selection, crossover (recombination), mutation**.",
           "Worked example in the manual: solving `6x^3 + 9y^2 + 90z = 25` by minimizing `|6x^3 + 9y^2 + 90z - 25|` (alongside classic **Knapsack** and **8-Queen** problems).",
@@ -2292,7 +2292,7 @@ else:
         ]
       },
       {
-        heading: "2. Population, Fitness & Selection (Manual §§1.2–1.3)",
+        heading: "2. Population, Fitness & Selection (Manual Sections 1.2–1.3)",
         bullets: [
           "**Chromosome**: permutation of cities for TSP, slot assignment for timetabling, or 0/1 vector for knapsack.",
           "**Fitness**: higher means better (`1 / distance` for TSP, `1 / (1 + conflicts)` for timetabling, `value - penalty` for overweight knapsack).",
@@ -2300,7 +2300,7 @@ else:
         ]
       },
       {
-        heading: "3. Crossover & Mutation (Manual §§1.4–1.5)",
+        heading: "3. Crossover & Mutation (Manual Sections 1.4–1.5)",
         bullets: [
           "**Crossover**: combine two parents into children (order crossover for permutations so no city repeats; single-point slice for lists/binary vectors).",
           "**Mutation**: randomly alter genes at a small `MUTATION_RATE` (e.g. `0.1`) to preserve diversity."
@@ -2668,7 +2668,7 @@ print(f"Total Value: {total_value(best)}")`,
     sourceFile: "Lab Manual 07 v2 (PDF)",
     concepts: [
       {
-        heading: "1. Why Selection Method Matters (Manual §1.4)",
+        heading: "1. Why Selection Method Matters (Manual Part 1.4)",
         bullets: [
           "**Roulette Wheel Selection** selects proportional to fitness — very strong individuals can dominate early and kill diversity.",
           "**Tournament Selection** draws `k` random individuals and picks the fittest — simple, scale-free, tunable pressure.",
@@ -2676,7 +2676,7 @@ print(f"Total Value: {total_value(best)}")`,
         ]
       },
       {
-        heading: "2. Tournament Selection (Manual §1.4.1)",
+        heading: "2. Tournament Selection (Manual Part 1.4.1)",
         bullets: [
           "Repeat `N` times: draw `k` random contenders, return the one with highest fitness.",
           "Larger `k` = stronger pressure (faster convergence, less exploration)."
@@ -2690,7 +2690,7 @@ print(f"Total Value: {total_value(best)}")`,
     return winners`
       },
       {
-        heading: "3. Linear Rank Selection (Manual §1.4.2)",
+        heading: "3. Linear Rank Selection (Manual Part 1.4.2)",
         bullets: [
           "Sort indices by fitness (rank 1 = worst, N = best) and weight choices by rank.",
           "Works smoothly even when raw fitness scores differ by orders of magnitude."
@@ -3084,14 +3084,14 @@ print(f"Total Value: {total_value(best)}")`,
     prerequisites: ["bridge-5"],
     concepts: [
       {
-        heading: "1. Handling Missing Values (Manual §1)",
+        heading: "1. Handling Missing Values (Manual Part 1)",
         bullets: [
           "Detect with `df.isnull().sum()` and `df.info()`. Compare dropping rows vs imputing (median for numeric, mode for categorical).",
           "If a column is mostly missing (e.g. Titanic `Cabin`), drop the column instead of guessing."
         ]
       },
       {
-        heading: "2. Duplicates & Data Type Conversion (Manual §§2–3)",
+        heading: "2. Duplicates & Data Type Conversion (Manual Sections 2–3)",
         bullets: [
           "Count duplicates with `df.duplicated().sum()`, remove with `df.drop_duplicates()`, report removed count.",
           "`pd.to_numeric(errors='coerce')` turns unconvertible entries into `NaN`; `pd.to_datetime(errors='coerce')` turns bad dates into `NaT`.",
@@ -3099,7 +3099,7 @@ print(f"Total Value: {total_value(best)}")`,
         ]
       },
       {
-        heading: "3. Feature Scaling: Normalization vs Standardization (Manual §4)",
+        heading: "3. Feature Scaling: Normalization vs Standardization (Manual Part 4)",
         table: {
           headers: ["Method", "Formula idea", "Output", "Use when"],
           rows: [
@@ -3112,7 +3112,7 @@ print(f"Total Value: {total_value(best)}")`,
         ]
       },
       {
-        heading: "4. Encoding Categories (Manual §5)",
+        heading: "4. Encoding Categories (Manual Part 5)",
         table: {
           headers: ["Method", "How it works", "Watch out for"],
           rows: [
@@ -3443,10 +3443,10 @@ print("Rule: fit on training data, transform on test data. Fitting on test data 
     badge: "Lab 8.1 • AL-2002",
     title: "Scaling & Encoding Mastery: The Exam Deep-Dive",
     subtitle: "Lab 8 sections 4–5 in exam depth — normalization vs standardization, label/one-hot/ordinal encoding, and leakage-free preprocessing under time pressure.",
-    sourceFile: "Lab Manual 08 §§4–5 (PDF)",
+    sourceFile: "Lab Manual 08 Sections 4–5 (PDF)",
     concepts: [
       {
-        heading: "1. Normalization vs Standardization (Manual §§4.1–4.2)",
+        heading: "1. Normalization vs Standardization (Manual Sections 4.1–4.2)",
         bullets: [
           "**Normalization (`MinMaxScaler`)**: `(x - min) / (max - min)` -> `[0, 1]`. Best for bounded inputs (neural nets, pixels).",
           "**Standardization (`StandardScaler`)**: `(x - mean) / std` -> mean `0`, std `1`. Standard choice for most ML models; keeps relative outlier distances.",
@@ -3454,7 +3454,7 @@ print("Rule: fit on training data, transform on test data. Fitting on test data 
         ]
       },
       {
-        heading: "2. Scaling at Test Time & Leakage (Manual §4.3)",
+        heading: "2. Scaling at Test Time & Leakage (Manual Part 4.3)",
         bullets: [
           "The scaler's `min/max` or `mean/std` must be learned from **training data only** (`fit_transform(X_train)`, then `transform(X_test)`).",
           "Fitting before splitting leaks test distribution into training and inflates scores."
@@ -3464,7 +3464,7 @@ X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)`
       },
       {
-        heading: "3. Encoding: Label vs One-Hot vs Ordinal (Manual §5)",
+        heading: "3. Encoding: Label vs One-Hot vs Ordinal (Manual Part 5)",
         bullets: [
           "**Label encoding**: integers `0, 1, 2...` (danger: implies order on nominal categories).",
           "**One-hot encoding**: one binary column per category (`reindex` test columns to match train!).",
@@ -4920,5 +4920,5 @@ print(f"Predicted class: {label} (confidence: {max(prob, 1 - prob):.2%})")`,
   }
 ];
 
-/* Merge: prepend early labs so the sidebar reads Labs 1-8, §8.1, Mid, Quizzes, then 10-14. */
+/* Merge: prepend early labs so the sidebar reads Labs 1-8, Part 8.1, Mid, Quizzes, then 10-14. */
 window.LAB_MODULES = (window.EARLY_LAB_MODULES || []).concat(window.LAB_MODULES || []);

@@ -119,10 +119,10 @@
       explain: ["meta-llama/Llama-3.3-70B-Instruct-Turbo"]
     },
     pollinations: {
-      code: ["openai"],
-      review: ["openai"],
-      course: ["openai"],
-      explain: ["openai"]
+      code: ["openai", "mistral", "llama"],
+      review: ["openai", "mistral", "llama"],
+      course: ["openai", "mistral", "llama"],
+      explain: ["openai", "mistral", "llama"]
     }
   };
 
@@ -238,12 +238,22 @@
     if (await isProxyAvailable()) {
       const proxyBody = Object.assign({}, body);
       delete proxyBody.signal;
-      return fetch(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(proxyBody),
-        signal
-      });
+      try {
+        const proxyRes = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(proxyBody),
+          signal
+        });
+        // If local server lacks outbound access (e.g. sandboxed preview 502/503/504),
+        // retry directly from the visitor's browser unless using a loopback LLM.
+        if (![502, 503, 504].includes(proxyRes.status) || isLocal()) {
+          return proxyRes;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") throw err;
+        if (isLocal()) throw connectionError(err);
+      }
     }
 
     // Direct browser call: translate the proxy fields to the OpenAI wire format.
@@ -278,6 +288,16 @@
     return err;
   }
 
+  function cleanErrorText(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (/<!doctype|<html|<head|<title/i.test(s)) {
+      const m = s.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      return m ? m[1].replace(/\s+/g, " ").trim() : "External provider gateway error (HTTP 502)";
+    }
+    return s;
+  }
+
   async function responseError(res) {
     let detail = "";
     try {
@@ -290,6 +310,7 @@
         detail = raw;
       }
     } catch (e) {}
+    detail = cleanErrorText(detail);
 
     const retryAfter = res.headers.get("retry-after");
     if (res.status === 402 || res.status === 429) {
@@ -364,8 +385,7 @@
       const err = await responseError(res);
       const retryable =
         i < candidates.length - 1 &&
-        [400, 402, 403, 404].includes(res.status) &&
-        /model|not found|does not exist|invalid|credit|paid|available|permission/i.test(err.message);
+        [400, 402, 403, 404, 500, 502, 503].includes(res.status);
       if (!retryable) throw err;
       lastErr = err;
     }
@@ -467,14 +487,22 @@
   }
 
   async function models() {
-    let res;
+    let res = null;
     if (await isProxyAvailable()) {
-      res = await fetch("/api/llm/models", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ baseUrl: settings.baseUrl, apiKey: settings.apiKey })
-      });
-    } else {
+      try {
+        const proxyRes = await fetch("/api/llm/models", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ baseUrl: settings.baseUrl, apiKey: settings.apiKey })
+        });
+        if (![502, 503, 504].includes(proxyRes.status) || isLocal()) {
+          res = proxyRes;
+        }
+      } catch (e) {
+        if (isLocal()) throw connectionError(e);
+      }
+    }
+    if (!res) {
       res = await fetch(modelsUrl(settings.baseUrl), {
         method: "GET",
         headers: settings.apiKey ? { Authorization: "Bearer " + settings.apiKey } : {}

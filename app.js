@@ -430,10 +430,12 @@
 
   async function checkRunner() {
     const pill = document.getElementById("runnerStatus");
+    if (!pill) return;
     if (window.location.protocol === "file:") {
       runnerInfo = { online: false, packages: {} };
       pill.className = "runner-pill offline";
-      pill.innerHTML = "Offline Drill Mode (run <strong>start-app.bat</strong> for live Python)";
+      pill.textContent = "• STATIC";
+      pill.title = "Opened as local file — run start-app.bat or server.py for live Python execution.";
       return;
     }
     try {
@@ -446,50 +448,114 @@
         .map(([name]) => name)
         .join(", ");
       pill.className = "runner-pill online";
-      pill.textContent = `Python ${data.python} Ready (${activePkgs})`;
+      pill.textContent = "• LOCAL";
+      pill.title = `Python ${data.python} Ready (${activePkgs})`;
     } catch (e) {
       runnerInfo = { online: false, packages: {} };
       pill.className = "runner-pill offline";
-      pill.innerHTML = "Static Mode (run <strong>start-app.bat</strong> for live Python)";
+      pill.textContent = "• STATIC";
+      pill.title = "Static mode — run start-app.bat or server.py for live Python execution.";
     }
   }
 
+  function updateBreadcrumb() {
+    const bc = document.getElementById("studioBreadcrumb");
+    if (!bc) return;
+    let trail = ["AI Lab", "Studio"];
+    if (currentView.type === "home") {
+      trail = ["AI Lab", "Workspace", "Home & Daily Plan"];
+    } else if (currentView.type === "bridge") {
+      const m = findModuleById("bridge", currentView.id) || (window.BRIDGE_LESSONS || [])[0];
+      const idx = Math.max(0, (window.BRIDGE_LESSONS || []).findIndex((x) => x.id === (m && m.id)));
+      trail = ["AI Lab", "Python Bridge", `Lesson ${String(idx + 1).padStart(2, "0")}`];
+    } else if (currentView.type === "lab") {
+      const m = findModuleById("lab", currentView.id) || (window.LAB_MODULES || [])[0];
+      const track = /^(mid-exam|quiz-)/.test(m.id)
+        ? "Mid & Quizzes"
+        : /^lab-1[0-4]/.test(m.id)
+          ? "ML & Deep Learning"
+          : "Core Labs";
+      const shortTag = (m.badge || m.id).split("•")[0].trim();
+      trail = ["AI Lab", track, shortTag];
+    } else if (currentView.type === "custom") {
+      const m = findModuleById("custom", currentView.id);
+      trail = ["AI Lab", "My Pasted Labs", (m && m.title) || "Custom Lab"];
+    } else if (currentView.type === "tutor") {
+      trail = ["AI Lab", "Tools", "AI Mentor"];
+    } else if (currentView.type === "paste-lab") {
+      trail = ["AI Lab", "Tools", "Paste Any Lab"];
+    } else if (currentView.type === "exam-sim") {
+      trail = ["AI Lab", "Tools", "Exam Simulator"];
+    } else if (currentView.type === "cheatsheet") {
+      trail = ["AI Lab", "Tools", "Survival Cheat Sheet"];
+    }
+    bc.innerHTML = trail
+      .map((seg, i) => (i === trail.length - 1 ? `<strong>${esc(seg)}</strong>` : `<span>${esc(seg)}</span>`))
+      .join('<span class="bc-sep">&rsaquo;</span>');
+  }
+
+  function setAccordionState(accEl, open) {
+    if (!accEl) return;
+    accEl.classList.toggle("open", !!open);
+    const btn = accEl.querySelector(".acc-trigger");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
   function renderNav() {
+    const bridgeCountEl = document.getElementById("bridgeCount");
+    if (bridgeCountEl) bridgeCountEl.textContent = String((window.BRIDGE_LESSONS || []).length).padStart(2, "0");
+    const labsCountEl = document.getElementById("labsCount");
+    if (labsCountEl) labsCountEl.textContent = String((window.LAB_MODULES || []).length).padStart(2, "0");
+
     const bridgeNav = document.getElementById("bridgeNav");
     bridgeNav.innerHTML = window.BRIDGE_LESSONS.map((m, idx) => {
-      const active = currentView.type === "bridge" && currentView.id === m.id ? "active" : "";
+      const active = currentView.type === "bridge" && currentView.id === m.id;
       const parts = countModuleParts(m.id);
+      const num = String(idx + 1).padStart(2, "0");
       return `
-        <button class="nav-item ${active}" data-nav="bridge:${m.id}">
-          <span class="nav-item-text">${idx + 1}. ${esc(m.title)}</span>
-          <span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>
+        <button class="nav-item ${active ? "active" : ""}" data-nav="bridge:${m.id}">
+          <span class="nav-item-text"><span class="nav-num">${num}</span>${esc(m.title)}</span>
+          ${active ? '<span class="nav-active-dot" aria-hidden="true"></span>' : `<span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>`}
         </button>
       `;
     }).join("");
 
     const labsNav = document.getElementById("labsNav");
     const labGroups = [
-      { title: "Labs 1–8.1 • Python, Search, HC, GA, Prep", test: (id) => /^lab-[1-8]/.test(id) },
-      { title: "Mid Exam & Fall 2026 Quizzes", test: (id) => /^(mid-exam|quiz-)/.test(id) },
-      { title: "Labs 10–14 • ML, XAI, CNN & Clustering", test: (id) => /^lab-1[0-4]/.test(id) }
+      { title: "Core Labs (1–8.1)", test: (id) => /^lab-[1-8]/.test(id) },
+      { title: "Mid Exam & Quizzes 1–3", test: (id) => /^(mid-exam|quiz-)/.test(id) },
+      { title: "ML, XAI, CNN & Clustering (10–14)", test: (id) => /^lab-1[0-4]/.test(id) }
     ];
+    let labSerial = 0;
     labsNav.innerHTML = labGroups.map((grp) => {
       const items = window.LAB_MODULES.filter((m) => grp.test(m.id));
       if (!items.length) return "";
       return `
         <div class="nav-sub-label">${esc(grp.title)}</div>
         ${items.map((m) => {
-          const active = currentView.type === "lab" && currentView.id === m.id ? "active" : "";
+          labSerial++;
+          const active = currentView.type === "lab" && currentView.id === m.id;
           const parts = countModuleParts(m.id);
+          const num = String(labSerial).padStart(2, "0");
+          const shortBadge = m.badge.split("•")[0].trim();
+          const cleanTitle = m.title.includes(shortBadge) ? m.title : `${shortBadge}: ${m.title}`;
           return `
-            <button class="nav-item ${active}" data-nav="lab:${m.id}">
-              <span class="nav-item-text">${esc(m.badge.split("•")[0].trim())}: ${esc(m.title)}</span>
-              <span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>
+            <button class="nav-item ${active ? "active" : ""}" data-nav="lab:${m.id}">
+              <span class="nav-item-text"><span class="nav-num">${num}</span>${esc(cleanTitle)}</span>
+              ${active ? '<span class="nav-active-dot" aria-hidden="true"></span>' : `<span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>`}
             </button>
           `;
         }).join("")}
       `;
     }).join("");
+
+    const accBridge = document.getElementById("accBridge");
+    const accLabs = document.getElementById("accLabs");
+    if (currentView.type === "bridge") {
+      setAccordionState(accBridge, true);
+    } else if (currentView.type === "lab") {
+      setAccordionState(accLabs, true);
+    }
 
     const customGroup = document.getElementById("customLabsGroup");
     const customNav = document.getElementById("customLabsNav");
@@ -528,7 +594,10 @@
   }
 
   function closeMobileMenu() {
-    document.getElementById("sidebar").classList.remove("open");
+    const sb = document.getElementById("sidebar");
+    const scrim = document.getElementById("sidebarScrim");
+    if (sb) sb.classList.remove("open");
+    if (scrim) scrim.classList.remove("open");
   }
 
   function missingPackagesFor(code) {
@@ -554,12 +623,43 @@ If TensorFlow fails on Python 3.13, use Python 3.11/3.12 (see the Setup card in 
     `;
   }
 
-  function renderCodeBlock(code) {
+  function highlightPython(code) {
+    const tokenRe = /(#[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|True|False|None|with|try|except|break|continue|pass|lambda|yield|range|len|print)\b|\b\d+(?:\.\d+)?\b)/g;
+    let out = "";
+    let last = 0;
+    let m;
+    while ((m = tokenRe.exec(code)) !== null) {
+      if (m.index > last) out += esc(code.slice(last, m.index));
+      const tok = m[0];
+      if (tok[0] === "#") out += `<span class="py-cmt">${esc(tok)}</span>`;
+      else if (tok[0] === '"' || tok[0] === "'") out += `<span class="py-str">${esc(tok)}</span>`;
+      else if (/^\d/.test(tok)) out += `<span class="py-num">${esc(tok)}</span>`;
+      else out += `<span class="py-kw">${esc(tok)}</span>`;
+      last = tokenRe.lastIndex;
+    }
+    if (last < code.length) out += esc(code.slice(last));
+    return out;
+  }
+
+  function renderCodeBlock(code, filename) {
     const id = "cb_" + Math.random().toString(36).slice(2, 9);
+    const clean = String(code || "").replace(/\s+$/, "");
+    const linesCount = clean ? clean.split("\n").length : 1;
+    const gutter = Array.from({ length: linesCount }, (_, i) => i + 1).join("\n");
+    const label = filename || "example.py";
     return `
       <div class="code-block-wrap">
-        <button class="copy-btn" data-copy-target="${id}">Copy</button>
-        <pre class="code-block" id="${id}">${esc(code)}</pre>
+        <div class="code-win-head">
+          <span class="code-win-file">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+            ${esc(label)}
+          </span>
+          <button class="copy-btn" data-copy-target="${id}">Copy</button>
+        </div>
+        <div class="code-win-body">
+          <div class="code-lines-gutter" aria-hidden="true">${gutter}</div>
+          <pre class="code-block" id="${id}">${highlightPython(clean)}</pre>
+        </div>
       </div>
     `;
   }
@@ -866,6 +966,180 @@ AL-2002 CONTEXT:
     };
   }
 
+  /* ---------- Built-in offline Curriculum Tutor fallback ---------- */
+  function findModuleByQuery(query) {
+    const q = (query || "").toLowerCase();
+    const all = [...(window.LAB_MODULES || []), ...(window.BRIDGE_LESSONS || [])];
+    let best = null;
+    let bestScore = 0;
+    const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    all.forEach((m) => {
+      const hay = [
+        m.id,
+        m.title,
+        m.subtitle,
+        (m.concepts || []).map((c) => c.heading + " " + (c.bullets || []).join(" ")).join(" "),
+        (m.exercises || []).map((e) => e.title + " " + e.prompt).join(" ")
+      ].join(" ").toLowerCase();
+      let s = 0;
+      words.forEach((w) => {
+        if (hay.includes(w)) s += (m.title.toLowerCase().includes(w) ? 3 : 1);
+      });
+      if (s > bestScore) {
+        bestScore = s;
+        best = m;
+      }
+    });
+    return bestScore >= 2 ? best : null;
+  }
+
+  function buildLocalTutorReply(userText, ctx, errMsg) {
+    const q = (userText || "").toLowerCase();
+    const matched = (!ctx || (!q.includes("current") && !q.includes("this") && findModuleByQuery(q)))
+      ? (findModuleByQuery(q) || (ctx && ctx.mod))
+      : (ctx && ctx.mod);
+    const mod = matched || (window.LAB_MODULES && window.LAB_MODULES[0]);
+    const paper = mod && window.LAB_PAPERS && window.LAB_PAPERS[mod.id];
+    const pq = paper && paper.questions && paper.questions[0];
+    const ex = (ctx && ctx.ex) || (mod && mod.exercises && mod.exercises[0]) || (mod && mod.examChallenge);
+    const draftKey = mod && ex ? `${mod.id}:${ex.id || "main"}` : null;
+    const userCode = draftKey ? (state.codeDrafts[draftKey] || "") : "";
+    const statusNote = errMsg
+      ? `> **Built-in AL-2002 Tutor active** *(Cloud Free AI endpoint returned: \`${errMsg.split("\n")[0].slice(0, 90)}\` — you can also add a free Groq/OpenRouter key in **AI Settings** for open-ended cloud chat).*`
+      : `> **Built-in AL-2002 Tutor**`;
+
+    if (/review|bug|fix|error|check my code/i.test(q) && ex) {
+      const rev = buildLocalCodeReview(mod ? mod.id : "lab", ex, userCode || (ex.starter || ""), lastRunError);
+      const lines = [statusNote, "", `### Code Review: ${ex.title}`, `**Score:** ${rev.score}/100 — ${rev.verdict}`, ""];
+      if (rev.passed.length) lines.push("**What works:**", ...rev.passed.map((p) => `- ${p}`), "");
+      if (rev.missing.length) lines.push("**Missing / needed for full marks:**", ...rev.missing.map((m) => `- ${m}`), "");
+      if (rev.bugs.length) lines.push("**Exam traps spotted:**", ...rev.bugs.map((b) => `- ${b}`), "");
+      if (ex.solution) lines.push("### Exam-Safe Reference Solution", "```python\n" + ex.solution + "\n```");
+      return lines.join("\n");
+    }
+
+    if (/quiz me|test me|practice question/i.test(q) && mod && Array.isArray(mod.quiz) && mod.quiz.length) {
+      const qs = mod.quiz.slice(0, 3);
+      return [
+        statusNote,
+        "",
+        `### Quick Exam Quiz — ${mod.title}`,
+        "Reply with your answers (`1A, 2C, 3B`) or practice interactively in the **Exam Concept Quiz** tab:",
+        "",
+        ...qs.map((item, i) => `**Q${i + 1}.** ${item.q}\n` + item.options.map((o, oi) => `- **${String.fromCharCode(65 + oi)})** ${o}`).join("\n"))
+      ].join("\n\n");
+    }
+
+    if (/trap|mistake|theory|pitfall/i.test(q)) {
+      const trap = pq && pq.trapPair;
+      const lines = [statusNote, "", `### Exam Traps — ${mod ? mod.title : "AL-2002 Finals"}`];
+      if (trap) {
+        lines.push("**Don't write this:**\n```python\n" + trap.bad + "\n```");
+        lines.push("**Write this instead:**\n```python\n" + trap.good + "\n```");
+      }
+      if (window.CHEATSHEET_DATA && window.CHEATSHEET_DATA.commonMistakes) {
+        lines.push("### Top Universal Final Traps");
+        window.CHEATSHEET_DATA.commonMistakes.slice(0, 3).forEach((m) => {
+          lines.push(`- **${m.title}**`);
+        });
+      }
+      return lines.join("\n\n");
+    }
+
+    if (/full exam code|solution|write.*code/i.test(q) && ex && ex.solution) {
+      return [
+        statusNote,
+        "",
+        `### Complete Reference Code — ${ex.title}`,
+        ex.blueprint && ex.blueprint.length ? "**Blueprint steps:**\n" + ex.blueprint.map((b, i) => `${i + 1}. ${b}`).join("\n") : "",
+        "```python\n" + ex.solution + "\n```"
+      ].filter(Boolean).join("\n\n");
+    }
+
+    if (/analogy|intuition|like/i.test(q)) {
+      const lines = [statusNote, "", `### Intuition — ${mod ? mod.title : "AI Concept"}`];
+      if (pq && pq.intuition) lines.push(pq.intuition);
+      else if (mod && mod.analogy) lines.push(`**Think of it like:** ${mod.analogy.known} -> ${mod.analogy.newIdea}`);
+      if (pq && Array.isArray(pq.dryRun) && pq.dryRun.length) {
+        lines.push("### Worked Example / Trace", ...pq.dryRun.map((d) => `- ${d}`));
+      }
+      if (ex && ex.solution) {
+        lines.push("### Starter Snippet", "```python\n" + ex.solution.split("\n").slice(0, 18).join("\n") + "\n```");
+      }
+      return lines.join("\n\n");
+    }
+
+    // Default clear basics walkthrough tailored to matched module
+    const parts = [statusNote, "", `### ${mod ? mod.title : "AL-2002 Study Guide"}`];
+    if (pq && pq.intuition) parts.push(`**Mental Model:** ${pq.intuition}`);
+    if (pq && Array.isArray(pq.parts) && pq.parts.length) {
+      parts.push("**Multi-Part Breakdown:**\n" + pq.parts.map((p, i) => `${i + 1}. ${p}`).join("\n"));
+    } else if (mod && Array.isArray(mod.concepts) && mod.concepts[0] && mod.concepts[0].bullets) {
+      parts.push("**Core Steps:**\n" + mod.concepts[0].bullets.slice(0, 5).map((b) => `- ${b.replace(/\*\*/g, "")}`).join("\n"));
+    }
+    if (pq && Array.isArray(pq.dryRun) && pq.dryRun.length) {
+      parts.push("**Step-by-Step Trace:**\n" + pq.dryRun.map((d) => `- ${d}`).join("\n"));
+    }
+    if (ex && ex.blueprint && ex.blueprint.length) {
+      parts.push("**Exam Coding Checklist:**\n" + ex.blueprint.map((b, i) => `${i + 1}. ${b}`).join("\n"));
+    }
+    return parts.join("\n\n");
+  }
+
+  function buildLocalCodeReview(moduleId, ex, code, errMsg) {
+    const src = code || "";
+    const passed = [];
+    const missing = [];
+    const bugs = [];
+    const rules = Array.isArray(ex.rubric) ? ex.rubric : [];
+    rules.forEach((r) => {
+      let ok = false;
+      try {
+        ok = r.regex ? new RegExp(r.regex, "m").test(src) : true;
+      } catch (e) {
+        ok = false;
+      }
+      if (ok) passed.push(r.label);
+      else missing.push(r.label);
+    });
+    // Common AL-2002 static traps
+    if (/StandardScaler|MinMaxScaler/.test(src) && /train_test_split/.test(src)) {
+      const idxScale = src.indexOf("fit_transform(");
+      const idxSplit = src.indexOf("train_test_split(");
+      if (idxScale >= 0 && idxSplit >= 0 && idxScale < idxSplit) {
+        bugs.push("Data leakage: fit_transform() appears BEFORE train_test_split(). Split first, then fit scaler ONLY on X_train!");
+      }
+    }
+    if (/CrossEntropyLoss/.test(src) && /softmax/i.test(src) && /def forward/.test(src)) {
+      bugs.push("PyTorch CrossEntropyLoss already applies LogSoftmax internally — return raw logits from forward(), NOT softmax().");
+    }
+    if (/heapq\.heappush/.test(src) && /class\s+Node/.test(src) && !/__lt__/.test(src)) {
+      bugs.push("Node class used with heapq is missing __lt__(self, other) — ties will raise TypeError.");
+    }
+    if (/SVC\(/.test(src) && /voting\s*=\s*['"]soft['"]|predict_proba/.test(src) && !/probability\s*=\s*True/.test(src)) {
+      bugs.push("SVC requires probability=True for soft voting / predict_proba().");
+    }
+    if (errMsg) bugs.push("Last Python error: " + errMsg.split("\n").slice(-1)[0]);
+
+    const total = rules.length || 1;
+    let score = Math.round((passed.length / total) * 100) - bugs.length * 10;
+    score = Math.max(0, Math.min(100, score));
+    const verdict = score >= 85
+      ? "Exam-ready! Strong coverage (local static & rubric check)."
+      : score >= 50
+        ? "Good start — fill in the missing rubric items below."
+        : "Needs core exam steps — see Missing items & Reference Code.";
+    return {
+      score,
+      verdict,
+      passed,
+      missing,
+      bugs,
+      feedback: "Evaluated locally using the AL-2002 rubric & common-trap analyzer (cloud AI endpoint was unavailable).",
+      improved_code: ex.solution || ""
+    };
+  }
+
   /* ---------- Tutor view ---------- */
   function renderTutorView() {
     const ws = document.getElementById("workspace");
@@ -999,8 +1273,10 @@ AL-2002 CONTEXT:
         body.innerHTML = mdToHtml(full);
         attachCopyButtons(bubble);
       } catch (e) {
-        assistant.content = "**Error:** " + e.message;
-        bubble.querySelector(".chat-body").innerHTML = mdToHtml(assistant.content);
+        const fallback = buildLocalTutorReply(content, currentContextModule(), e && e.message);
+        assistant.content = fallback;
+        bubble.querySelector(".chat-body").innerHTML = mdToHtml(fallback);
+        attachCopyButtons(bubble);
       } finally {
         llmBusy = false;
         saveState();
@@ -1079,7 +1355,13 @@ AL-2002 CONTEXT:
     ].join("\n");
 
     try {
-      const data = await window.LLM.json(prompt, { temperature: 0.15, task: "review" });
+      let data;
+      try {
+        data = await window.LLM.json(prompt, { temperature: 0.15, task: "review" });
+      } catch (cloudErr) {
+        data = buildLocalCodeReview(moduleId, ex, code, lastRunError);
+        data.feedback = `Cloud AI review unavailable (${cloudErr.message.slice(0, 80)}). ` + data.feedback;
+      }
       const score = Math.max(0, Math.min(100, Number(data.score) || 0));
       const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
       const passed = arr(data.passed);
@@ -1142,8 +1424,19 @@ AL-2002 CONTEXT:
     const i = arr.findIndex((m) => m.id === id);
     if (i < 0) return "";
     return `
-      <button class="btn ghost" data-module-step="${type}:-1" ${i <= 0 ? "disabled" : ""}>← Prev</button>
-      <button class="btn ghost" data-module-step="${type}:1" ${i >= arr.length - 1 ? "disabled" : ""}>Next →</button>
+      <div class="subnav-step-group">
+        <button class="subnav-pill" data-module-step="${type}:-1" ${i <= 0 ? "disabled" : ""}>&lsaquo; Previous</button>
+        <button class="subnav-pill" data-module-step="${type}:1" ${i >= arr.length - 1 ? "disabled" : ""}>Next &rsaquo;</button>
+      </div>
+    `;
+  }
+
+  function studioSubnav(type, id) {
+    return `
+      <div class="studio-subnav">
+        <button class="subnav-back" data-go-home="1" type="button">&larr; All lessons</button>
+        ${moduleStepButtons(type, id)}
+      </div>
     `;
   }
 
@@ -1154,27 +1447,83 @@ AL-2002 CONTEXT:
       state.viewedLearn[mod.id] = true;
       saveState();
     }
+    const partsDone = countModuleParts(mod.id);
+    const shortBadge = (mod.badge || "Bridge").split("•")[0].trim();
+
     ws.innerHTML = `
-      <div class="module-header">
-        <div class="badge-row">
-          <span class="badge">${esc(mod.badge)}</span>
-          <span class="badge teal">~${mod.estimatedMins} min</span>
-        </div>
-        <h1 class="module-title">${esc(mod.title)}</h1>
-        <p class="module-sub">${esc(mod.subtitle)}</p>
-        <div class="btn-row" style="margin-top:10px;">
-          <button class="btn" data-ask-ai="1">Ask AI about this</button>
-          ${moduleStepButtons("bridge", mod.id)}
+      ${studioSubnav("bridge", mod.id)}
+      <div class="module-hero-card">
+        <div class="module-hero-art" aria-hidden="true"></div>
+        <div class="module-hero-content">
+          <div class="hero-eyebrow-row">
+            <span class="hero-lab-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/></svg>
+              ${esc(shortBadge)}
+            </span>
+            <span class="hero-track-tag">AL-2002 / PYTHON BRIDGE</span>
+          </div>
+          <h1 class="module-title">${esc(mod.title)}</h1>
+          <p class="module-sub">${esc(mod.subtitle)}</p>
+          <div class="module-hero-meta">
+            <span class="hero-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              ${mod.estimatedMins} min
+            </span>
+            <span class="hero-meta-item">Beginner</span>
+            <button class="mentor-pill-btn" data-ask-ai="1" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+              Ask Mentor
+            </button>
+          </div>
         </div>
       </div>
+
       <div class="tabs">
-        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">1. Learn from Basics</button>
-        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">2. Quick Quiz</button>
-        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">3. Fill-in-the-Blank</button>
-        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">4. Mini Coding Task</button>
+        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z"/></svg>
+          Learn from basics
+        </button>
+        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Quick quiz
+        </button>
+        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
+          Fill in the blank
+        </button>
+        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+          Write code
+        </button>
       </div>
+
+      <div class="resource-strip">
+        <div class="resource-pills">
+          <button class="resource-pill" type="button" data-tab="code">
+            <span class="resource-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 9-4 3 4 3M16 9l4 3-4 3"/></svg>
+            </span>
+            <span class="resource-copy"><strong>Mini coding warmup</strong><span>Python editor</span></span>
+          </button>
+          <button class="resource-pill" type="button" data-ask-ai="1">
+            <span class="resource-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+            </span>
+            <span class="resource-copy"><strong>Bridge explanation</strong><span>C++ to Python AI</span></span>
+          </button>
+        </div>
+        <div class="activity-count">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg>
+          ${partsDone} of 3 checkpoints complete
+        </div>
+      </div>
+
       <div id="tabBody"></div>
     `;
+
+    ws.querySelectorAll("[data-go-home]").forEach((b) => {
+      b.onclick = () => goView({ type: "home" });
+    });
 
     ws.querySelectorAll("[data-tab]").forEach((b) => {
       b.onclick = () => {
@@ -1197,11 +1546,17 @@ AL-2002 CONTEXT:
             <div>${formatInline(mod.analogy.newIdea)}</div>
           </div>
         </div>
-        ${mod.sections.map((s) => `
+        ${mod.sections.map((s, idx) => `
           <div class="card">
-            <h3>${esc(s.heading)}</h3>
-            ${s.bullets ? `<ul class="bullets">${s.bullets.map((b) => `<li>${formatInline(b)}</li>`).join("")}</ul>` : ""}
-            ${s.code ? renderCodeBlock(s.code) : ""}
+            <div class="step-card-head">
+              <span class="step-num-badge">${String(idx + 1).padStart(2, "0")}</span>
+              <div>
+                <div class="step-eyebrow">${idx === 0 ? "START HERE" : "CORE PATTERN"}</div>
+                <h3>${esc(s.heading)}</h3>
+              </div>
+            </div>
+            ${s.bullets ? `<ol class="concept-list">${s.bullets.map((b, bi) => `<li class="concept-item"><span class="concept-num">${bi + 1}</span><div>${formatInline(b)}</div></li>`).join("")}</ol>` : ""}
+            ${s.code ? renderCodeBlock(s.code, `${mod.id.replace(/-/g, "_")}_part${idx + 1}.py`) : ""}
           </div>
         `).join("")}
         <div class="btn-row">
@@ -1223,7 +1578,7 @@ AL-2002 CONTEXT:
     }
   }
 
-  /* ==================== LABS 10-14 VIEW ==================== */
+  /* ==================== LABS 1-14, QUIZZES & MID VIEW ==================== */
   function renderLabModule(mod) {
     const ws = document.getElementById("workspace");
     const tab = currentView.tab || "learn";
@@ -1237,28 +1592,112 @@ AL-2002 CONTEXT:
       return `<span class="badge prereq" data-jump-bridge="${pid}" title="Jump to prerequisite">${esc(b.badge.split("•")[1].trim())}: ${esc(b.title.split("(")[0].trim())}</span>`;
     }).join("");
 
+    const paperInfo = window.LAB_PAPERS && window.LAB_PAPERS[mod.id];
+    const pdfFile = (paperInfo && paperInfo.pdfFile) || "papers/AL2002_Manuals_Quizzes_Mid.pdf";
+    const pdfHref = paperInfo && paperInfo.pdfPage ? `${pdfFile}#page=${paperInfo.pdfPage}` : pdfFile;
+    const pdfFileName = pdfFile.split("/").pop();
+    const partsDone = countModuleParts(mod.id);
+    const shortBadge = (mod.badge || mod.id).split("•")[0].trim();
+    const trackLabel = /^(mid-exam|quiz-)/.test(mod.id)
+      ? "AL-2002 / FALL EXAMS & QUIZZES"
+      : /^lab-1[0-4]/.test(mod.id)
+        ? "AL-2002 / ML & DEEP LEARNING"
+        : "AL-2002 / CORE LABS";
+    const exCount = Array.isArray(mod.exercises) ? mod.exercises.length : 0;
+    const estMins = Math.max(20, exCount * 15);
+    const difficultyLabel = /^(mid-exam|quiz-)/.test(mod.id) ? "Exam Level" : /^lab-1[0-4]/.test(mod.id) ? "Intermediate" : "Core Track";
+
     ws.innerHTML = `
-      <div class="module-header">
-        <div class="badge-row">
-          <span class="badge">${esc(mod.badge)}</span>
-          ${mod.sourceFile ? `<span class="badge teal">${esc(mod.sourceFile)}</span>` : ""}
-          ${prereqBadges}
-        </div>
-        <h1 class="module-title">${esc(mod.title)}</h1>
-        <p class="module-sub">${esc(mod.subtitle)}</p>
-        <div class="btn-row" style="margin-top:10px;">
-          <button class="btn" data-ask-ai="1">Ask AI about this</button>
-          ${moduleStepButtons("lab", mod.id)}
+      ${studioSubnav("lab", mod.id)}
+      <div class="module-hero-card">
+        <div class="module-hero-art" aria-hidden="true"></div>
+        <div class="module-hero-content">
+          <div class="hero-eyebrow-row">
+            <span class="hero-lab-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v5l-5.2 8.7A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-3.3L14 8V3"/></svg>
+              ${esc(shortBadge)}
+            </span>
+            <span class="hero-track-tag">${trackLabel}</span>
+            ${mod.sourceFile ? `<span class="badge teal">${esc(mod.sourceFile)}</span>` : ""}
+          </div>
+          <h1 class="module-title">${esc(mod.title)}</h1>
+          <p class="module-sub">${esc(mod.subtitle)}</p>
+          ${prereqBadges ? `<div class="badge-row" style="margin-top:12px; margin-bottom:0;">${prereqBadges}</div>` : ""}
+          <div class="module-hero-meta">
+            <span class="hero-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              ${estMins} min
+            </span>
+            <span class="hero-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4"/></svg>
+              ${difficultyLabel}
+            </span>
+            <button class="mentor-pill-btn" data-ask-ai="1" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+              Ask Mentor
+            </button>
+          </div>
         </div>
       </div>
+
       <div class="tabs">
-        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">1. Learn from Basics</button>
-        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">2. Exam Concept Quiz</button>
-        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">3. Fill-in-the-Blank Drill</button>
-        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">4. Write Full Code (Exam Lab)</button>
+        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z"/></svg>
+          Learn from basics
+        </button>
+        <button class="tab-btn ${tab === "paper" ? "active" : ""}" data-tab="paper">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          Question paper &amp; guide
+        </button>
+        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Concept quiz
+        </button>
+        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
+          Fill in the blank
+        </button>
+        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+          Write code
+        </button>
       </div>
+
+      <div class="resource-strip">
+        <div class="resource-pills">
+          ${paperInfo ? `
+            <a class="resource-pill" href="${pdfHref}" data-pdf-title="${esc(paperInfo.title)}" target="_blank" rel="noopener">
+              <span class="resource-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+              </span>
+              <span class="resource-copy"><strong>${esc(shortBadge)} handout</strong><span>PDF document &middot; p.${paperInfo.pdfPage}</span></span>
+            </a>
+            <a class="resource-pill" href="${pdfFile}" download="${esc(pdfFileName)}" data-pdf-download="1">
+              <span class="resource-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+              </span>
+              <span class="resource-copy"><strong>Download manual</strong><span>${esc(pdfFileName)}</span></span>
+            </a>
+          ` : ""}
+          <button class="resource-pill" type="button" data-tab="code">
+            <span class="resource-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
+            <span class="resource-copy"><strong>Practice code</strong><span>${exCount} exercise${exCount === 1 ? "" : "s"} &middot; Python runner</span></span>
+          </button>
+        </div>
+        <div class="activity-count">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg>
+          ${partsDone} of 3 checkpoints complete
+        </div>
+      </div>
+
       <div id="tabBody"></div>
     `;
+
+    ws.querySelectorAll("[data-go-home]").forEach((b) => {
+      b.onclick = () => goView({ type: "home" });
+    });
 
     ws.querySelectorAll("[data-jump-bridge]").forEach((el) => {
       el.onclick = () => {
@@ -1280,22 +1719,40 @@ AL-2002 CONTEXT:
     if (tab === "learn") {
       let html = "";
       const concepts = Array.isArray(mod.concepts) ? mod.concepts : [];
+      const firstIntuition = paperInfo && paperInfo.questions && paperInfo.questions[0] && paperInfo.questions[0].intuition;
+      if (firstIntuition) {
+        html += `
+          <div class="guide-block guide-analogy" style="margin-bottom:16px;">
+            <span class="guide-pill">Intuition First · Think of it like...</span>
+            <div style="font-size:14.2px; line-height:1.68; color:var(--text);">${esc(firstIntuition)}</div>
+          </div>
+        `;
+      }
       if (mod.playground) {
         html += `<div id="playgroundMount"></div>`;
       }
-      html += concepts.map((c) => `
-        <div class="card">
-          <h3>${esc(c.heading)}</h3>
-          ${c.bullets ? `<ul class="bullets">${c.bullets.map((b) => `<li>${formatInline(b)}</li>`).join("")}</ul>` : ""}
-          ${c.table ? `
-            <table class="data-table">
-              <thead><tr>${c.table.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
-              <tbody>${c.table.rows.map((r) => `<tr>${r.map((cell) => `<td>${formatInline(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
-            </table>
-          ` : ""}
-          ${c.code ? renderCodeBlock(c.code) : ""}
-        </div>
-      `).join("");
+      html += concepts.map((c, cIdx) => {
+        const fileSlug = `${mod.id.replace(/[^a-z0-9]+/gi, "_")}_step${cIdx + 1}.py`;
+        return `
+          <div class="card">
+            <div class="step-card-head">
+              <span class="step-num-badge">${String(cIdx + 1).padStart(2, "0")}</span>
+              <div>
+                <div class="step-eyebrow">${cIdx === 0 ? "START HERE" : "KEY CONCEPT"}</div>
+                <h3>${esc(c.heading)}</h3>
+              </div>
+            </div>
+            ${c.bullets ? `<ol class="concept-list">${c.bullets.map((b, bi) => `<li class="concept-item"><span class="concept-num">${bi + 1}</span><div>${formatInline(b)}</div></li>`).join("")}</ol>` : ""}
+            ${c.table ? `
+              <table class="data-table">
+                <thead><tr>${c.table.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+                <tbody>${c.table.rows.map((r) => `<tr>${r.map((cell) => `<td>${formatInline(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+              </table>
+            ` : ""}
+            ${c.code ? renderCodeBlock(c.code, fileSlug) : ""}
+          </div>
+        `;
+      }).join("");
       html += `<div class="btn-row"><button class="btn primary" id="nextTabQuiz">Test Yourself: Exam Concept Quiz &rarr;</button></div>`;
       body.innerHTML = html;
       attachCopyButtons(body);
@@ -1305,6 +1762,8 @@ AL-2002 CONTEXT:
         saveState();
         renderWorkspace();
       };
+    } else if (tab === "paper") {
+      renderPaperTab(body, mod);
     } else if (tab === "quiz") {
       renderQuizTab(body, mod.id, mod.quiz);
     } else if (tab === "drill") {
@@ -1312,6 +1771,123 @@ AL-2002 CONTEXT:
     } else if (tab === "code") {
       renderCodeLabTab(body, mod.id, mod.exercises, true);
     }
+  }
+
+  function renderPaperQuestionGuide(q, openSpec) {
+    return `
+      <div class="paper-guide-grid">
+        ${q.intuition ? `
+          <div class="guide-block guide-analogy">
+            <span class="guide-pill">Intuition First · Think of it like...</span>
+            <div style="font-size:14.2px; line-height:1.68; color:var(--text);">${esc(q.intuition)}</div>
+          </div>
+        ` : ""}
+        ${Array.isArray(q.parts) && q.parts.length ? `
+          <div class="guide-block">
+            <span class="guide-pill">Full-Length Multi-Part Breakdown (${q.parts.length} parts)</span>
+            <ol class="concept-list" style="margin-top:4px;">
+              ${q.parts.map((pt, idx) => `<li class="concept-item"><span class="concept-num">${idx + 1}</span><div>${esc(pt)}</div></li>`).join("")}
+            </ol>
+          </div>
+        ` : ""}
+        ${Array.isArray(q.dryRun) && q.dryRun.length ? `
+          <div class="guide-block guide-trace">
+            <span class="guide-pill">Step-by-Step Visual Trace</span>
+            <ol class="concept-list" style="margin-top:4px;">
+              ${q.dryRun.map((step, idx) => `<li class="concept-item"><span class="concept-num">${idx + 1}</span><div>${esc(step)}</div></li>`).join("")}
+            </ol>
+          </div>
+        ` : ""}
+        ${q.trapPair ? `
+          <div class="analogy-grid" style="margin-top:2px;">
+            <div class="analogy-box trap-bad">
+              <div class="analogy-label" style="color:var(--red);">Avoid This Exam Trap</div>
+              <pre class="code-block">${esc(q.trapPair.bad)}</pre>
+            </div>
+            <div class="analogy-box trap-good">
+              <div class="analogy-label" style="color:var(--green);">Write This Safe Pattern</div>
+              <pre class="code-block">${esc(q.trapPair.good)}</pre>
+            </div>
+          </div>
+        ` : ""}
+        ${q.explanation ? `
+          <div class="guide-block guide-walk">
+            <span class="guide-pill">Exam Takeaway</span>
+            <div class="paper-explain">${esc(q.explanation)}</div>
+          </div>
+        ` : ""}
+      </div>
+      <details class="paper-details" ${openSpec ? "open" : ""}>
+        <summary>View Original Question Paper / Verbatim Task Spec</summary>
+        <pre class="paper-pre">${esc(q.statement)}</pre>
+      </details>
+    `;
+  }
+
+  function renderPaperTab(container, mod) {
+    const paper = (window.LAB_PAPERS && window.LAB_PAPERS[mod.id]) || null;
+    if (!paper) {
+      container.innerHTML = `
+        <div class="card">
+          <h3>Question Paper</h3>
+          <p class="module-sub">Use the <strong>Write Full Code</strong> tab to view all exercise specifications for this module.</p>
+          <div class="btn-row"><button class="btn primary" id="goCodeFromPaper">Go to Code Exercises &rarr;</button></div>
+        </div>
+      `;
+      document.getElementById("goCodeFromPaper").onclick = () => {
+        currentView.tab = "code";
+        saveState();
+        renderWorkspace();
+      };
+      return;
+    }
+    const pdfFile = paper.pdfFile || "papers/AL2002_Manuals_Quizzes_Mid.pdf";
+    const pdfFileName = pdfFile.split("/").pop();
+    const pdfHref = paper.pdfPage ? `${pdfFile}#page=${paper.pdfPage}` : pdfFile;
+    const hasMultiPart = paper.questions.some((q) => Array.isArray(q.parts) && q.parts.length >= 3);
+    container.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div class="badge-row" style="margin-bottom:6px;">
+              <span class="badge">Original Specification</span>
+              <span class="badge teal">${esc(paper.source)}</span>
+              ${hasMultiPart ? `<span class="badge">Full-Length Multi-Part Breakdown</span>` : ""}
+            </div>
+            <h3 style="margin:0;">${esc(paper.title)}</h3>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn primary" href="${pdfHref}" data-pdf-title="${esc(paper.title)}" target="_blank" rel="noopener">${paper.pdfPage ? `Open Original PDF (Page ${paper.pdfPage})` : "Open Original PDF"}</a>
+            <a class="btn" href="${pdfFile}" download="${esc(pdfFileName)}" data-pdf-download="1">Download Full PDF</a>
+          </div>
+        </div>
+      </div>
+
+      ${paper.questions.map((q) => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h3 style="margin:0;">${esc(q.label)}</h3>
+            ${q.meta ? `<span class="badge">${esc(q.meta)}</span>` : ""}
+          </div>
+          ${renderPaperQuestionGuide(q, true)}
+        </div>
+      `).join("")}
+
+      <div class="btn-row">
+        <button class="btn primary" id="paperToCodeBtn">Open Code Editor &rarr;</button>
+        <button class="btn" id="paperToQuizBtn">Practice Concept Quiz</button>
+      </div>
+    `;
+    document.getElementById("paperToCodeBtn").onclick = () => {
+      currentView.tab = "code";
+      saveState();
+      renderWorkspace();
+    };
+    document.getElementById("paperToQuizBtn").onclick = () => {
+      currentView.tab = "quiz";
+      saveState();
+      renderWorkspace();
+    };
   }
 
   /* ==================== SHARED QUIZ TAB ==================== */
@@ -1644,6 +2220,9 @@ pd.DataFrame({
     const draftKey = `${moduleId}:${ex.id || "main"}`;
     const initialCode = state.codeDrafts[draftKey] ?? ex.starter;
     const synth = getSyntheticHelper(ex.id);
+    const paper = isLab && window.LAB_PAPERS && window.LAB_PAPERS[moduleId];
+    const paperPdfFile = paper && (paper.pdfFile || "papers/AL2002_Manuals_Quizzes_Mid.pdf");
+    const isFullLength = isFullLengthExercise(ex);
 
     container.innerHTML = `
       ${exercises.length > 1 ? `
@@ -1655,12 +2234,29 @@ pd.DataFrame({
       ` : ""}
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3 style="margin:0;">${esc(ex.title)}</h3>
-          <label style="font-size:12.5px; color:var(--text-muted); cursor:pointer;">
-            <input type="checkbox" id="examModeToggle" /> Exam Mode (Hide Blueprint Hints)
-          </label>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin:0;">${esc(ex.title)}</h3>
+            ${isFullLength ? `<span class="badge teal">Full-Length Multi-Part Question</span>` : ""}
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            ${paper && paper.pdfPage ? `<a class="btn" href="${paperPdfFile}#page=${paper.pdfPage}" data-pdf-title="${esc(paper.title)}" target="_blank" rel="noopener">Open PDF (p.${paper.pdfPage})</a>` : ""}
+            <label style="font-size:12.5px; color:var(--text-muted); cursor:pointer;">
+              <input type="checkbox" id="examModeToggle" /> Exam Mode (Hide Blueprint Hints)
+            </label>
+          </div>
         </div>
         <p style="margin:10px 0 0;">${formatInline(ex.prompt)}</p>
+        ${paper ? `
+          <details class="paper-details">
+            <summary>View Full Question Paper Guide, Visual Trace &amp; Trap Fixes</summary>
+            ${paper.questions.map((pq) => `
+              <div style="margin-top:12px;">
+                <strong style="display:block; margin-bottom:6px;">${esc(pq.label)}</strong>
+                ${renderPaperQuestionGuide(pq, false)}
+              </div>
+            `).join("")}
+          </details>
+        ` : ""}
       </div>
 
       <div class="split-grid">
@@ -2558,6 +3154,13 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
   }
 
   /* ==================== FINAL EXAM SIMULATOR ==================== */
+  function isFullLengthExercise(ex) {
+    if (!ex) return false;
+    const text = (ex.title || "") + " " + (ex.prompt || "");
+    return (Array.isArray(ex.blueprint) && ex.blueprint.length >= 5) ||
+      /full-length|parts\s+[a-z]|q1[\s–-]|tasks\s+1|end-to-end|menu|25 marks|6-step/i.test(text);
+  }
+
   function renderExamSimView() {
     const ws = document.getElementById("workspace");
     const allExercises = [];
@@ -2568,16 +3171,24 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
           : /^(mid-exam|quiz-)/.test(lab.id)
             ? "exams"
             : "early";
-        allExercises.push({ labId: lab.id, labBadge: lab.badge.split("•")[0].trim(), group, ex });
+        allExercises.push({
+          labId: lab.id,
+          labBadge: lab.badge.split("•")[0].trim(),
+          group,
+          fullLength: isFullLengthExercise(ex),
+          ex
+        });
       });
     });
 
+    const fullCount = allExercises.filter((it) => it.fullLength).length;
     const pickedIdx = Math.min(currentView.simIdx || 0, Math.max(0, allExercises.length - 1));
-    const item = allExercises[pickedIdx];
     const simFilter = currentView.simGroup || "all";
     const visibleItems = allExercises
       .map((it, idx) => ({ it, idx }))
-      .filter(({ it }) => simFilter === "all" || it.group === simFilter);
+      .filter(({ it }) => simFilter === "all" || (simFilter === "full" ? it.fullLength : it.group === simFilter));
+    const activeVisible = visibleItems.some((v) => v.idx === pickedIdx) ? pickedIdx : (visibleItems[0] ? visibleItems[0].idx : pickedIdx);
+    const item = allExercises[activeVisible];
 
     const fmtTime = (s) => {
       const m = String(Math.floor(s / 60)).padStart(2, "0");
@@ -2589,17 +3200,18 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       <div class="module-header">
         <div class="badge-row">
           <span class="badge">Final Exam Full-Code Simulator</span>
-          <span class="badge teal">${allExercises.length} Official Exam Questions (Labs 1–14, Mid &amp; Quizzes)</span>
+          <span class="badge teal">${allExercises.length} Official Exam Questions · ${fullCount} Full-Length Multi-Part</span>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
             <h1 class="module-title">Timed Full-Length Coding Practice</h1>
-            <p class="module-sub">Pick a random question, start the 25-minute timer, write the entire Python script from scratch without peeking, and grade it!</p>
+            <p class="module-sub">Pick a full-length final or quiz problem, start the 45m or 25m timer, write the complete multi-part script from scratch, and grade every step!</p>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="timer-badge" id="examTimerText">${fmtTime(examTimer.seconds)}</span>
             <button class="btn primary" id="toggleTimerBtn">${examTimer.running ? "Pause" : "Start Timer"}</button>
-            <button class="btn" id="resetTimerBtn">Reset 25m</button>
+            <button class="btn" id="resetTimerBtn">25m</button>
+            <button class="btn" id="resetTimer45Btn">45m Final</button>
             <button class="btn teal" id="randomExBtn">Random Question</button>
           </div>
         </div>
@@ -2609,6 +3221,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
         <span>Filter</span>
         ${[
           ["all", `All (${allExercises.length})`],
+          ["full", `Full-Length Finals (${fullCount})`],
           ["early", "Labs 1–8.1"],
           ["exams", "Mid & Quizzes 1–3"],
           ["later", "Labs 10–14"]
@@ -2617,7 +3230,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
 
       <div class="ex-pills">
         ${visibleItems.map(({ it, idx }) => `
-          <button class="ex-pill ${idx === pickedIdx ? "active" : ""}" data-sim="${idx}">
+          <button class="ex-pill ${idx === activeVisible ? "active" : ""}" data-sim="${idx}">
             ${esc(it.labBadge)} • ${esc(it.ex.title.split(":")[0])}
           </button>
         `).join("")}
@@ -2642,7 +3255,8 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
     });
 
     document.getElementById("randomExBtn").onclick = () => {
-      currentView.simIdx = Math.floor(Math.random() * allExercises.length);
+      const pool = visibleItems.length ? visibleItems : allExercises.map((it, idx) => ({ it, idx }));
+      currentView.simIdx = pool[Math.floor(Math.random() * pool.length)].idx;
       saveState();
       renderExamSimView();
     };
@@ -2669,6 +3283,17 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       document.getElementById("examTimerText").textContent = fmtTime(examTimer.seconds);
       document.getElementById("toggleTimerBtn").textContent = "Start Timer";
     };
+
+    const reset45Btn = document.getElementById("resetTimer45Btn");
+    if (reset45Btn) {
+      reset45Btn.onclick = () => {
+        clearInterval(examTimer.intervalId);
+        examTimer.running = false;
+        examTimer.seconds = 45 * 60;
+        document.getElementById("examTimerText").textContent = fmtTime(examTimer.seconds);
+        document.getElementById("toggleTimerBtn").textContent = "Start Timer";
+      };
+    }
 
     renderCodeLabTab(document.getElementById("simMount"), item.labId, [item.ex], true);
   }
@@ -2736,11 +3361,11 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
           <div style="margin-bottom:14px;">
             <strong>${esc(m.title)}</strong>
             <div class="analogy-grid" style="margin-top:6px; margin-bottom:0;">
-              <div class="analogy-box" style="border-left:4px solid var(--red);">
+              <div class="analogy-box trap-bad">
                 <div class="analogy-label" style="color:var(--red);">Don't Write This</div>
                 <pre class="code-block">${esc(m.bad)}</pre>
               </div>
-              <div class="analogy-box" style="border-left:4px solid var(--green);">
+              <div class="analogy-box trap-good">
                 <div class="analogy-label" style="color:var(--green);">Write This Instead</div>
                 <pre class="code-block">${esc(m.good)}</pre>
               </div>
@@ -2810,6 +3435,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
 
     ws.innerHTML = `
       <div class="home-hero">
+        <div class="home-hero-art" aria-hidden="true"></div>
         <div class="home-hero-copy">
           <div class="hero-kicker">${greeting} · AL-2002</div>
           <h1 class="home-title">Small steps. Big exam energy.</h1>
@@ -2901,6 +3527,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
                   <p class="catalog-sub">${esc(mod.subtitle || "")}</p>
                   <div class="catalog-actions">
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:learn">Learn</button>
+                    ${type === "lab" ? `<button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:paper">Paper</button>` : ""}
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:quiz">Quiz (${(mod.quiz || []).length})</button>
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:drill">Drill</button>
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:code">Code (${exCount})</button>
@@ -3128,7 +3755,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
     if (document.getElementById("helpModal")) return;
     const rows = [
       ["Ctrl / Cmd + K", "Search and jump to any lesson or tool"],
-      ["1 – 4", "Switch Learn / Quiz / Drill / Code tabs"],
+      ["1 – 5", "Switch Learn / Question Paper / Quiz / Drill / Code tabs"],
       ["Ctrl / Cmd + Enter", "Run code, or send a tutor message"],
       ["H", "Home dashboard"],
       ["T", "AI tutor"],
@@ -3249,6 +3876,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
   }
 
   function renderWorkspace() {
+    updateBreadcrumb();
     if (currentView.type === "home") {
       renderHomeView();
     } else if (currentView.type === "bridge") {
@@ -3289,8 +3917,23 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
   };
 
   document.getElementById("menuBtn").onclick = () => {
-    document.getElementById("sidebar").classList.toggle("open");
+    const sb = document.getElementById("sidebar");
+    const scrim = document.getElementById("sidebarScrim");
+    const willOpen = !sb.classList.contains("open");
+    sb.classList.toggle("open", willOpen);
+    if (scrim) scrim.classList.toggle("open", willOpen);
   };
+
+  const scrimEl = document.getElementById("sidebarScrim");
+  if (scrimEl) scrimEl.onclick = closeMobileMenu;
+
+  document.querySelectorAll(".acc-trigger").forEach((trig) => {
+    trig.onclick = () => {
+      const sec = trig.closest(".acc-section");
+      if (!sec) return;
+      setAccordionState(sec, !sec.classList.contains("open"));
+    };
+  });
 
   document.getElementById("llmSettingsBtn").onclick = openLLMSettings;
   document.getElementById("paletteBtn").onclick = openPalette;
@@ -3350,9 +3993,11 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       goView({ type: "tutor" });
     } else if (e.key.toLowerCase() === "e") {
       goView({ type: "exam-sim", simIdx: currentView.simIdx || 0 });
-    } else if (["1", "2", "3", "4"].includes(e.key) && ["bridge", "lab", "custom"].includes(currentView.type)) {
-      const tabs = ["learn", "quiz", "drill", "code"];
-      currentView.tab = tabs[Number(e.key) - 1];
+    } else if (["1", "2", "3", "4", "5"].includes(e.key) && ["bridge", "lab", "custom"].includes(currentView.type)) {
+      const tabs = currentView.type === "lab" ? ["learn", "paper", "quiz", "drill", "code"] : ["learn", "quiz", "drill", "code"];
+      const pickedTab = tabs[Number(e.key) - 1];
+      if (!pickedTab) return;
+      currentView.tab = pickedTab;
       saveState();
       renderWorkspace();
       window.scrollTo(0, 0);
