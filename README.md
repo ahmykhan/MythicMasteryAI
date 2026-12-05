@@ -8,7 +8,7 @@ The site has two pages, both in the same dark "ember → flare → myth" design 
 | --- | --- | --- |
 | **Landing page** | `index.html` + `landing.css` + `landing.js` | Marketing &amp; curriculum hub: hero studio preview, inventory overview, interactive Labs &amp; Quizzes tabs, workspace preview, AL-2002 roadmap, open-source contribution section, Forever Free ($0) mission card, FAQ, footer. |
 | **Lab studio (app)** | `app.html` + `styles.css` + `app.js` | The full trainer: Home &amp; Daily Plan, 7 Bridge lessons, 20 Lab/Quiz/Exam modules (Labs 1–8.1, Mid Exam, Quizzes 1–3, Labs 10–14) with original Question Papers &amp; Walkthroughs, AI Tutor, Exam Simulator, Cheat Sheet. |
-| **Manuals & Exam PDF** | `papers/AL2002_Manuals_Quizzes_Mid.pdf` | Original merged lab manuals, Fall 2026 quizzes, and mid-exam paper linked directly inside each module's Question Paper tab. |
+| **Manuals & Exam PDFs** | `papers/AL2002_Manuals_Quizzes_Mid.pdf` &amp; `papers/AL2002_Labs_10_to_14_Manuals.pdf` | Official AL-2002 Lab 1–14 Manuals, Fall 2026 Quizzes 1–3, and Mid Exam papers linked by exact page inside every module's Question Paper tab. |
 
 ## Open it
 
@@ -148,7 +148,8 @@ TensorFlow currently supports Python 3.10–3.12 best. If `pip install tensorflo
 - `data_labs.js` — Labs 10–14 (6 modules, 18 exercises)
 - `data_early_labs.js` — Labs 1–8.1, Lab 7 v1 &amp; v2, Mid Exam, and Fall 2026 Quizzes 1–3 (14 modules, 37 exercises)
 - `data_papers.js` — Original Question Papers, sample I/O, marks, and step-by-step explanations for all 20 modules
-- `papers/AL2002_Manuals_Quizzes_Mid.pdf` — Original merged course manuals, quizzes, and mid-exam PDF
+- `papers/AL2002_Manuals_Quizzes_Mid.pdf` — Original Labs 1–8.1 manuals, Quizzes 1–3, and Mid Exam + AI Quiz 1 PDF
+- `papers/AL2002_Labs_10_to_14_Manuals.pdf` — Original Labs 10–14 manuals (Perceptrons, Overfitting, XAI, Ensembles, CNNs, Clustering) PDF
 - `data_cheatsheet.js` — exam skeleton, classical AI/search/preprocessing quick reference, matrices, mistakes, setup, paste-topic patterns
 - `server.py` — static server + `/api/run` (Python execution, matplotlib capture) + `/api/extract-docx` + `/api/llm` + `/api/llm/models`
 - `start-app.bat` — one-click launcher

@@ -819,6 +819,7 @@ Then fit only on X_train and transform X_test cleanly.`,
   "mid-exam": {
     title: "Mid AI Exam + AI Quiz 1: QoS A*, Alpha-Beta Leaf Counting & Campus Navigation",
     source: "AL-2002 Mid AI Exam & AI Quiz 1 (Merged PDF pp. 164–170)",
+    pdfFile: "papers/AL2002_Manuals_Quizzes_Mid.pdf",
     pdfPage: 164,
     questions: [
       {
@@ -841,17 +842,34 @@ Then fit only on X_train and transform X_test cleanly.`,
           bad: "# Using a simple visited=set() drops valid states! A cheaper-energy path with MORE latency might exceed max_latency later, while a slightly higher-energy route has lower latency!",
           good: "# Prune only strictly dominated states at each node (higher/equal energy AND higher/equal latency AND lower/equal bottleneck_bw):\ndominated = any(e <= ge and l <= gl and b >= gb for e, l, b in seen[node])"
         },
-        statement: `A network has N nodes and M directed connections (u, v, latency, bandwidth, energy).
-Find optimal path from S to T using A*:
-Conditions:
-1. Total latency <= max_latency.
-2. Bottleneck (minimum) bandwidth along path >= min_bandwidth.
-3. Minimize total energy; tie-break equal total energy by LOWER total latency.
-4. Use given admissible energy heuristics h(1..N) (h(T) == 0).
-5. Avoid all B blocked nodes and K blocked directed connections.
-6. Graph may contain cycles and parallel edges; print "NO PATH" if infeasible.
+        statement: `Mid ai exam — Q1:
+A computer network contains (N) nodes and (M) directed connections. Each connection has three values: latency, bandwidth, and energy consumption.
+Write a Python program using the A* search algorithm to find the optimal path from a source node (S) to a destination node (T).
 
-Sample Input (PDF p. 165 — note: exam sheet last line writes '1 1' for 1 blocked edge (1->1), i.e. 1 1 1):
+The path must satisfy the following conditions:
+1. The total latency must not exceed the maximum allowed latency.
+2. The minimum bandwidth among all connections on the path must be at least the required minimum bandwidth.
+3. Among all valid paths, choose the path with the lowest total energy consumption.
+4. If two paths have the same total energy, choose the path with the lower total latency.
+5. Use the given heuristic values to estimate the remaining energy cost to the destination.
+6. Avoid all obstacles, including blocked nodes and blocked connections. Blocked nodes cannot be visited, and blocked connections cannot be used.
+
+Input Format:
+- The first line contains two integers, N and M, representing the number of nodes and directed connections.
+- The next M lines contain five integers: u v latency bandwidth energy.
+- The next line contains four integers: S T max_latency min_bandwidth.
+- The next line contains N integers representing the heuristic values for nodes 1 through N.
+- The next line contains an integer B, the number of blocked nodes, followed by B node IDs.
+- The final line contains an integer K, the number of blocked connections, followed by K pairs of node IDs u v, representing blocked directed connections.
+The heuristic must never overestimate the minimum remaining energy cost, and the destination's heuristic must be zero.
+
+Constraints:
+- (1 <= N <= 50000), (1 <= M <= 200000), (0 <= B <= N), (0 <= K <= M)
+- All edge weights are non-negative integers.
+- The graph may contain cycles and multiple connections between the same pair of nodes.
+- The source and destination may not be blocked.
+
+Sample Input (PDF p. 165):
 5 7
 1 2 4 10 3
 1 3 2 20 5
@@ -864,8 +882,14 @@ Sample Input (PDF p. 165 — note: exam sheet last line writes '1 1' for 1 block
 6 4 3 2 0
 1 3
 1 1 1
+(Sample explanation: 5 nodes, 7 connections; S=1, T=5, max_latency=12, min_bandwidth=10; h=[6,4,3,2,0]; 1 blocked node: 3; 1 blocked connection: 1->1 — PDF line prints "1 1".)
 
-Tasks: (a) Adjacency list (4), (b) A* with heapq (7), (c) QoS & obstacle filtering (6), (d) Path + total latency, bottleneck bw, total energy (4), (e) Cycle/edge-case handling & complexity (4).`,
+Tasks:
+(a) Graph Representation (4 marks): Represent the network using an adjacency list that stores the latency, bandwidth, and energy of each connection.
+(b) A* Search (7 marks): Implement A* using a priority queue and the provided heuristic values.
+(c) QoS Constraints and Obstacles (6 marks): Reject paths that exceed the latency limit, fail the minimum bandwidth requirement, or contain blocked nodes or connections.
+(d) Path Reconstruction (4 marks): Print the optimal path and its total latency, bottleneck bandwidth, and total energy.
+(e) Edge Cases and Complexity (4 marks): Handle cycles, multiple candidate paths, and cases where no feasible path exists. Analyze the time and space complexity. If no valid path exists, print NO PATH.`,
         explanation: "Heap tuple (g_energy + h[node], g_energy, g_latency, -bottleneck_bw, node, path) enforces energy first and latency tie-breaking automatically."
       },
       {
@@ -887,12 +911,23 @@ Tasks: (a) Adjacency list (4), (b) A* with heapq (7), (c) QoS & obstacle filteri
           bad: "# Descending into the pruned child to count leaves defeats alpha-beta O(1) skipping!",
           good: "# Precompute leaf_count[i] once, then skip entire right subtree in O(1):\nif alpha >= beta:\n    pruned += leaf_count[right]\n    break"
         },
-        statement: `You are given a binary game tree in level-order format of N nodes:
-- -1 represents an internal node.
-- Any integer >= 0 represents a leaf score.
-- Root is MAX, alternating MIN/MAX down the tree; children explored left to right.
-Output two space-separated integers: (final minimax score, total leaf nodes skipped by alpha-beta pruning).
-When an entire subtree is pruned, you must count ALL leaves inside that skipped subtree without descending node by node!
+        statement: `Mid ai exam — Q2 (PDF pp. 166–168):
+A game development company is designing an intelligent AI opponent for a strategic battle game. During each turn, the AI must predict possible moves of its opponent and choose the move that gives it the best possible outcome.
+The game is represented as a binary game tree. The AI plays as MAX, which tries to maximize the score, while the opponent plays as MIN, which tries to minimize the score. The players alternate turns until a terminal game state is reached.
+Since the game tree can contain many possible outcomes, exploring every node is expensive. The AI must use Alpha-Beta Pruning to reduce the number of nodes explored without changing the final minimax result.
+You are given the game tree in level-order format. Your task is to determine the final minimax score and the number of leaf nodes that the AI does not need to evaluate because of pruning.
+The challenge is that the AI must count all skipped leaf nodes correctly, even when an entire subtree is pruned. Children must be explored from left to right.
+
+Input Format:
+- The first line contains an integer N, representing the total number of nodes.
+- The second line contains N space-separated integers describing the tree in level-order.
+- A value of -1 represents an internal node.
+- Any non-negative value represents the evaluation score of a leaf node.
+
+Output Format:
+Print two space-separated integers:
+- The final minimax score.
+- The total number of leaf nodes pruned.
 
 Sample Input 1:
 7
@@ -903,7 +938,14 @@ Sample Output 1:
 Sample Input 2:
 15
 -1 -1 -1 -1 -1 -1 -1 12 8 6 10 4 14 2 9
-(Note: Exact MAX-root alternating minimax yields score=10, pruned=0; the exam sheet's printed "8 4" is a print typo.)`,
+Sample Output 2 (printed in PDF): 8 4
+(Note: Exact MAX-root alternating minimax yields 10 0 — the PDF's printed "8 4" is an exam print typo.)
+
+Your Challenge:
+Design an algorithm that:
+1. Calculates the correct minimax score using Alpha-Beta Pruning.
+2. Counts the leaf nodes skipped during pruning.
+3. Avoids visiting every node in a subtree once that subtree has been pruned.`,
         explanation: "Note that the exam PDF's second sample has a print typo ('8 4'): exact left-to-right alternating MAX-MIN-MAX alpha-beta returns 10 0."
       },
       {
@@ -922,13 +964,49 @@ Sample Input 2:
           bad: "# Returning on first push or forgetting path-cycle guard in matrix Minimax -> RecursionError!",
           good: "# Pass visited bitmask/set into Minimax on cyclic/DAG cost matrices and terminate cleanly at node == 5 or depth == 0."
         },
-        statement: `Locations: 0=MainGate, 1=BlockA, 2=Cafeteria, 3=Lab, 4=BlockB, 5=Library.
-2D Cost Array (999 = no edge):
-0->1(4), 0->2(2), 0->3(7); 1->4(3), 1->5(9); 2->1(1), 2->3(5); 3->4(2), 3->5(6); 4->5(3).
-Heuristics h = [8, 7, 6, 5, 3, 0].
-Tasks:
-1. A* Search from 0 to 5: print selected route, total travel cost, and explored node list.
-2. Minimax on the 2D cost matrix alternating MAX/MIN decisions down to depth == 0 or Library (node 5), returning backed-up evaluation.`,
+        statement: `AI QUIZ 1 (PDF pp. 169–170):
+A student is using a smart navigation system to travel across a university campus. The system represents different locations as nodes with unique IDs, and the connections between them are stored in a 2D cost array (adjacency matrix). The student wants to reach the Library from the Main Gate while minimizing the total travel cost.
+
+Node Mapping:
+- Node 0 -> MainGate
+- Node 1 -> BlockA
+- Node 2 -> Cafeteria
+- Node 3 -> Lab
+- Node 4 -> BlockB
+- Node 5 -> Library
+
+2D Cost Array (cost[i][j] = travel cost from node i to node j; use 999 for no direct connection):
+cost = [
+    [0,   4,   2,   7, 999, 999],  # From Node 0 (MainGate)
+    [999, 0, 999, 999,   3,   9],  # From Node 1 (BlockA)
+    [999, 1,   0,   5, 999, 999],  # From Node 2 (Cafeteria)
+    [999, 999, 999, 0,   2,   6],  # From Node 3 (Lab)
+    [999, 999, 999, 999, 0,   3],  # From Node 4 (BlockB)
+    [999, 999, 999, 999, 999, 0]   # From Node 5 (Library)
+]
+
+Heuristic values h(n) (estimated remaining distance to Library - Node 5):
+- Node 0: 8
+- Node 1: 7
+- Node 2: 6
+- Node 3: 5
+- Node 4: 3
+- Node 5: 0
+
+Task: Develop a Python program that implements both of the following techniques using the given 2D cost array:
+1. A* Search
+   - Find the optimal path from Node 0 (MainGate) to Node 5 (Library).
+   - Use the given heuristic values.
+   - Display:
+     * The selected route (as a sequence of node IDs)
+     * The total travel cost
+     * The list of nodes explored during the search
+2. Minimax Algorithm
+   - Implement the Minimax algorithm to evaluate possible decision paths in a turn-based manner.
+   - Alternate correctly between maximizing and minimizing players.
+   - When depth == 0 or a terminal condition is reached, return the evaluation value.
+   - Apply Minimax on the graph structure (using the 2D cost array) to select the best route under alternating max/min decisions.
+Your program must clearly demonstrate both the A* pathfinding result and the Minimax evaluation process.`,
         explanation: "Filter matrix edges with cost < 999 to discover valid neighbor transitions cleanly."
       }
     ]
@@ -936,17 +1014,21 @@ Tasks:
 
   "quiz-1": {
     title: "Fall 2026 Quiz 1: Student Performance Analysis (Parts A–H) + Iris EDA",
-    source: "AL-2002 Quiz 1 (Merged PDF pp. 64–67)",
+    source: "AL-2002 Quiz 1 / Lab 02 Assessment (Merged PDF pp. 64–67)",
+    pdfFile: "papers/AL2002_Manuals_Quizzes_Mid.pdf",
     pdfPage: 64,
     questions: [
       {
-        label: "Quiz 1 Complete Paper: Student Performance Pipeline & Iris Exploration",
-        meta: "Full-Length Multi-Part Assessment (PDF pp. 64–67)",
-        intuition: "Quiz 1 tests whether you can take two messy raw CSV spreadsheets from scratch and turn them into clean summary tables, engineered metrics, filtered insight lists, and 7 fully labeled charts without ever writing slow row-by-row loops.",
+        label: "Quiz 1 Task 1: University Student Performance Analysis (Full Parts A–H + Summary Report)",
+        meta: "Full-Length Multi-Part Assessment (PDF pp. 64–66)",
+        intuition: "Quiz 1 tests whether you can take raw student spreadsheets from scratch and transform them into clean tables, summary statistics, engineered attendance/score ratios, Boolean insight filters, gender comparisons, and 4 labeled charts without slow Python loops.",
         parts: [
-          "Task 1 (Parts A–D): Load student_performance.csv, clean nulls/duplicates/range, 6 stats x 6 columns",
-          "Task 1 (Parts E–H): Engineer 5 derived columns, slice top/bottom/low-attendance, gender groups, 4 charts + report",
-          "Task 2 (Iris 1–10): Inspect & normalize Iris.csv, per-species %, means, winner auto-detection & 3 charts"
+          "Part A: Load student_performance.csv, head(10), tail(10), shape, columns, dtypes",
+          "Part B: Numerical vs categorical vs ID attributes, nunique(), nulls & worst-null column",
+          "Part C: Check & remove duplicates, impute missing values, validate 0–100 marks, before/after shape",
+          "Part D: Mean, Median, Mode, Min, Max, Range across Quiz 1–3, Midterm, Final, Previous GPA",
+          "Part E: Engineer Average_Quiz, Assignment_Submission_Rate, Lecture/Lab Attendance_Rate, Overall_Performance",
+          "Part F–H + Report: Top/Bottom 10, Attendance < 75%, GPA > mean & Final < mean, Gender stats, 4 charts + Summary"
         ],
         dryRun: [
           "Write ONE reusable stats(df, cols) helper computing mean/median/mode/min/max/range instead of copy-pasting 6x6 blocks!",
@@ -956,10 +1038,49 @@ Tasks:
           bad: "# Copy-pasting 36 print lines wastes 15 minutes during the exam!",
           good: "# One clean loop over score_cols:\nfor c in score_cols:\n    print(c, df[c].mean(), df[c].median(), df[c].mode().iloc[0], df[c].max()-df[c].min())"
         },
-        statement: `Complete end-to-end Pandas, NumPy & Matplotlib assessment covering:
-- Task 1 (Student Performance Parts A–H): Load student_performance.csv, inspect shapes/types/uniques/nulls, clean duplicates/missing/range bounds, compute 6 summary stats across 6 score columns, engineer 5 derived rates/performance columns, answer Top/Bottom/Attendance<75%/High-GPA-Low-Final queries, group by gender, render 4 fully labeled charts, and print the automated summary report.
-- Task 2 (Iris Dataset): Load Iris.csv, inspect metadata & missing/duplicates, compute stats for all 4 features, compute per-species counts/percentages & group means, find winning species automatically, and generate 3 labeled charts.`,
+        statement: `Quiz 1 — Task 1 (PDF pp. 64–66):
+Analyze student_performance.csv using NumPy, Pandas, and Matplotlib:
+- Part A (Dataset Loading): Load student_performance.csv; display first 10 rows, last 10 rows, total number of rows and columns (shape), column names, and data types.
+- Part B (Understanding): Identify numerical, categorical, and identifier attributes; show unique values (nunique()) per column; find missing values per column and which column has the most missing values.
+- Part C (Cleaning): Detect and drop duplicate rows; fill missing values appropriately; check marks are within valid range (0–100); print dataset shape before and after cleaning.
+- Part D (Statistical Summary): Calculate Mean, Median, Mode, Minimum, Maximum, and Range for Quiz 1 Marks, Quiz 2 Marks, Quiz 3 Marks, Midterm Marks, Final Marks, and Previous GPA.
+- Part E (Feature Engineering): Create Average_Quiz = (Quiz1 + Quiz2 + Quiz3) / 3, Assignment_Submission_Rate, Lecture_Attendance_Rate, Lab_Attendance_Rate, and Overall_Performance.
+- Part F (Student Insights): Identify top 10 and bottom 10 students; students with Lecture_Attendance_Rate < 75%; students with Previous_GPA > mean but Final_Marks < mean; highest quiz avg, midterm, final, and previous GPA.
+- Part G (Gender Analysis): Group by gender; compute average Quiz, Midterm, Final, Previous GPA, Lecture Attendance; identify highest-performing gender.
+- Part H (4 Charts): (1) Bar chart comparing average final marks by gender; (2) Histogram of previous GPA distribution; (3) Scatter plot of lecture attendance rate vs final marks; (4) Bar chart showing top 10 students based on overall performance. Include titles, axis labels, legends, and grids.
+- Final Summary Report: Print Total Students, Average Previous GPA, Average Quiz/Midterm/Final, Highest GPA & Final, Average Lecture/Lab Attendance, Students with < 75% Attendance, Top & Lowest Performing Student.`,
         explanation: "Modularize stats calculation and plotting into clean helper blocks to finish both datasets comfortably inside exam time."
+      },
+      {
+        label: "Quiz 1 Task 2: Iris Flower Dataset Statistical Analysis & Visualization",
+        meta: "Quiz 1 Part 2 (PDF p. 67)",
+        intuition: "Iris groups 150 flowers across 3 species so you can practice groupby means, percentage shares, automatic .idxmax() winner detection, and species-colored scatter plots cleanly.",
+        parts: [
+          "Load Iris.csv (with sklearn fallback) & standardize column names",
+          "Compute Mean, Median, Mode, Min, Max, Range for all 4 petal/sepal features",
+          "Groupby Species counts, percentages & means -> automatic winner detection + 3 charts"
+        ],
+        dryRun: [
+          "df.groupby('Species')['PetalLength'].mean().idxmax() automatically identifies Virginica.",
+          "value_counts(normalize=True) * 100 computes exact species percentages."
+        ],
+        trapPair: {
+          bad: "# Hardcoding SepalLengthCm breaks clean Iris CSV headers!",
+          good: "# Normalize 'Cm' suffix on load:\ndf.columns = [c.replace('Cm', '') for c in df.columns]"
+        },
+        statement: `Quiz 1 — Task 2 (PDF p. 67):
+Using Iris.csv (150 records across 3 species), implement:
+1. Load Iris.csv using Pandas (or fallback cleanly to sklearn.datasets.load_iris).
+2. Display first 10 and last 10 records, shape, column names, and data types.
+3. Classify attributes into numerical, categorical, and identifier columns.
+4. Check and report missing values and duplicate rows.
+5. Calculate mean, median, mode, min, max, and range for SepalLength, SepalWidth, PetalLength, PetalWidth.
+6. Find which species has highest average SepalLength, PetalLength, and PetalWidth.
+7. Calculate count and percentage of flowers per species.
+8. Display mean measurements grouped by species.
+9. Generate 3 labeled plots: Histogram of Petal Length, Scatter plot of Petal Length vs Petal Width, Bar chart comparing average Petal Length across species.
+10. Automatically determine which species has the largest average petal measurements and print final summary report.`,
+        explanation: "Use groupby('Species') inside plt.scatter() to color each species clearly with plt.legend()."
       }
     ]
   },
@@ -967,6 +1088,7 @@ Tasks:
   "quiz-2": {
     title: "Fall 2026 Quiz 2: Loan Approval Prediction — Prep, PyTorch Perceptron, K-Fold & XAI",
     source: "AL-2002 Quiz 2 (Merged PDF pp. 161–163)",
+    pdfFile: "papers/AL2002_Manuals_Quizzes_Mid.pdf",
     pdfPage: 161,
     questions: [
       {
@@ -989,13 +1111,66 @@ Tasks:
           bad: "# Two classic Quiz 2 bugs:\n# 1. Reusing one model across all 5 K-Folds!\n# 2. Using BCELoss() WITHOUT Sigmoid (or y shape (N,) instead of (N,1))!",
           good: "# Fresh Perceptron + fresh StandardScaler inside each fold, Sigmoid + reshape(-1, 1):\nfor tr, va in kf.split(X):\n    sc = StandardScaler().fit(X[tr])\n    model = LoanPerceptron(X.shape[1])"
         },
-        statement: `Dataset: Loan Prediction Problem Dataset (loan_data.csv).
-Q1. Data Loading & Exploration: Import libraries; load dataset; display head(10), tail(5), shape, columns, dtypes, nulls, describe(), and numerical vs categorical column lists.
-Q2. Data Preprocessing: drop_duplicates(); impute LoanAmount (median), ApplicantIncome (mean), other numericals; impute Gender/Married/Dependents/Self_Employed/Loan_Amount_Term/Credit_History/Property_Area with mode; encode Loan_Status (Y=1, N=0); One-Hot encode categoricals; replace '3+' -> 3 in Dependents -> int; scale numericals with StandardScaler; detect IQR outliers; separate X and y.
-Q3. Train-Test Split: 80/20 split with random_state=42 AND ZERO DATA LEAKAGE!
-Q4. PyTorch Perceptron: nn.Module class with nn.Linear() + Sigmoid activation, float32 tensors, BCELoss(), train 100 epochs, predict & report accuracy.
-Q5. K-Fold Cross Validation: 5-Fold CV (train 4 folds, validate 1, fresh model per fold!), report average accuracy.
-Q6. Explainable AI: SHAP summary plot + most influential features, AND LIME Tabular Explainer showing top 5 influential features for one customer.`,
+        statement: `Quiz 2 (PDF pp. 161–163) — Loan Approval Prediction System:
+Dataset: Loan Prediction Problem Dataset (loan_data.csv)
+
+Q1. Data Loading and Exploration:
+1. Import Pandas, NumPy, Matplotlib and required libraries.
+2. Load the Kaggle dataset.
+3. Display the first 10 and last 5 rows.
+4. Display dataset shape, columns and data types.
+5. Check missing values in each column.
+6. Display statistical information using describe().
+7. Identify numerical and categorical columns separately.
+
+Q2. Data Preprocessing:
+1. Remove duplicate records using drop_duplicates().
+2. Handle missing numerical values:
+   - Identify numerical columns containing missing values.
+   - Replace missing values in LoanAmount using median.
+   - Replace missing values in ApplicantIncome using mean.
+   - Handle other numerical missing values appropriately.
+3. Handle missing categorical values:
+   - Replace missing values in Gender, Married, Dependents, Self_Employed, Loan_Amount_Term, Credit_History and Property_Area using mode.
+4. Apply Label Encoding to the target column Loan_Status (Y = 1, N = 0).
+5. Apply One-Hot Encoding to suitable categorical features.
+6. Handle the Dependents column: replace 3+ with 3 and convert the column into integer format.
+7. Apply feature scaling using StandardScaler to numerical features.
+8. Detect outliers in numerical columns using the IQR method.
+9. Display the dataset before and after preprocessing.
+10. Separate independent variables (X) and dependent variable (y).
+
+Q3. Train-Test Split:
+1. Split the dataset into 80% training and 20% testing.
+2. Use random_state=42.
+3. Apply preprocessing without data leakage.
+
+Q4. Perceptron Using PyTorch:
+1. Create a Perceptron class using nn.Module.
+2. Use nn.Linear() and Sigmoid activation.
+3. Convert data into PyTorch tensors.
+4. Use BCELoss().
+5. Train the model for 100 epochs.
+6. Predict loan approval and rejection.
+7. Calculate model accuracy.
+
+Q5. K-Fold Cross Validation:
+1. Apply 5-Fold Cross Validation.
+2. Train the model on four folds.
+3. Validate on the remaining fold.
+4. Repeat five times.
+5. Calculate average accuracy.
+
+Q6. Explainable AI:
+SHAP:
+1. Implement SHAP to explain model predictions.
+2. Generate SHAP values.
+3. Display a summary plot.
+4. Identify the most influential features.
+LIME:
+1. Implement LIME Tabular Explainer.
+2. Explain an individual customer's prediction.
+3. Display the top five influential features.`,
         explanation: "Pay close attention to Q3 (no leakage before split), Q4 (float32 y reshaped (-1,1) with Sigmoid + BCELoss), and Q5 (fresh model & scaler per fold)."
       }
     ]
@@ -1004,6 +1179,7 @@ Q6. Explainable AI: SHAP summary plot + most influential features, AND LIME Tabu
   "quiz-3": {
     title: "Fall 2026 Quiz 3: Chest X-Ray Pneumonia Classification (TensorFlow / Keras CNN)",
     source: "AL-2002 Quiz 3 (Merged PDF pp. 158–160)",
+    pdfFile: "papers/AL2002_Manuals_Quizzes_Mid.pdf",
     pdfPage: 158,
     questions: [
       {
@@ -1024,18 +1200,60 @@ Q6. Explainable AI: SHAP summary plot + most influential features, AND LIME Tabu
           bad: "# Augmenting validation/test generators distorts real diagnostic scores!\nval_gen = ImageDataGenerator(rescale=1./255, rotation_range=20, horizontal_flip=True)",
           good: "# Augment ONLY train; normalize val/test cleanly:\ntrain_gen = ImageDataGenerator(rescale=1./255, rotation_range=15, horizontal_flip=True)\ntest_gen  = ImageDataGenerator(rescale=1./255)"
         },
-        statement: `Dataset: Chest X-Ray Images (chest_xray/train, val, test with NORMAL & PNEUMONIA subfolders).
-Q1. Exploration: Load from train/test/val; print total images per split and NORMAL/PNEUMONIA counts; display 5 samples with labels; inspect dimensions & channels.
-Q2. Preprocessing: Resize to 150x150 RGB; convert to NumPy arrays; normalize pixel values to [0, 1] (rescale=1./255); encode NORMAL=0, PNEUMONIA=1; apply augmentation (rotation, zoom, horizontal flip, width & height shift) ONLY to training data; plot original vs augmented images.
-Q3. Build Keras CNN:
-- Input(150, 150, 3)
-- Conv2D(32, relu) -> MaxPooling2D
-- Conv2D(64, relu) -> MaxPooling2D
-- Conv2D(128, relu) -> MaxPooling2D
-- Flatten -> Dense(128, relu) -> Dropout(0.5) -> Dense(1, sigmoid)
-Q4. Compile & Train: Adam optimizer, binary_crossentropy loss, accuracy metric, epochs=10, batch_size=32, validate on val data, save trained model (.keras / .h5).
-Q5. Evaluate: Compute test accuracy, precision, recall, F1-score, confusion matrix, and plot train/val accuracy & loss curves.
-Q6. Single-Image Prediction: Load/resize/normalize a new chest X-ray, pass to model.predict(), print NORMAL or PNEUMONIA + confidence score.`,
+        statement: `Quiz 3 (PDF pp. 158–160) — Chest X-Ray Pneumonia Classification:
+A hospital wants to develop an AI-based medical image classification system that can classify chest X-ray images into two categories: NORMAL and PNEUMONIA.
+Dataset: Chest X-Ray Images (Pneumonia)
+
+Q1. Dataset Loading and Exploration:
+1. Download and extract the Kaggle dataset.
+2. Load images from train, test and val folders.
+3. Display total number of images in each folder.
+4. Display the number of NORMAL and PNEUMONIA images.
+5. Display five sample images with their labels.
+6. Check image dimensions and color channels.
+
+Q2. Data Preprocessing (In Depth):
+1. Resize all images to 150 x 150 pixels.
+2. Convert images into RGB format.
+3. Convert images into NumPy arrays.
+4. Normalize pixel values from 0–255 to 0–1.
+5. Encode class labels: NORMAL = 0, PNEUMONIA = 1.
+6. Apply data augmentation: Rotation, Zoom, Horizontal flipping, Width and height shifting.
+7. Prepare training, validation and testing datasets.
+8. Display original and augmented images.
+
+Q3. Build CNN Model (TensorFlow/Keras):
+1. Input layer (150 x 150 x 3).
+2. First Conv2D layer with 32 filters and ReLU activation -> MaxPooling2D layer.
+3. Second Conv2D layer with 64 filters and ReLU activation -> MaxPooling2D layer.
+4. Third Conv2D layer with 128 filters and ReLU activation -> MaxPooling2D layer.
+5. Flatten layer.
+6. Dense layer with 128 neurons and ReLU activation.
+7. Dropout layer with 0.5.
+8. Output layer with one neuron and Sigmoid activation.
+
+Q4. Model Compilation and Training:
+1. Compile the CNN model.
+2. Use Adam optimizer.
+3. Use Binary Cross Entropy loss.
+4. Use accuracy as an evaluation metric.
+5. Train the model for 10 epochs with batch size 32.
+7. Validate the model using validation data.
+8. Save the trained model.
+
+Q5. Model Evaluation:
+1. Evaluate the model using testing data.
+2. Calculate accuracy, precision, recall and F1-score.
+3. Generate a confusion matrix.
+4. Display training and validation accuracy graphs.
+5. Display training and validation loss graphs.
+
+Q6. Prediction:
+1. Upload a new chest X-ray image.
+2. Resize and normalize the image.
+3. Pass the image to the trained CNN model.
+4. Predict whether the image is NORMAL or PNEUMONIA.
+5. Display the predicted class and confidence score.`,
         explanation: "Pair Dense(1, activation='sigmoid') with binary_crossentropy and remember np.expand_dims(..., 0) during single-image prediction."
       }
     ]
@@ -1043,181 +1261,726 @@ Q6. Single-Image Prediction: Load/resize/normalize a new chest X-ray, pass to mo
 
   "lab-10": {
     title: "Lab Manual 10: Single & Multi-Layer Perceptrons (TensorFlow / Keras)",
-    source: "AI-Lab 10 Manual (Course Manual)",
-    pdfPage: null,
+    source: "AL-2002 Lab Manual 10 (Labs 10–14 PDF pp. 1–16)",
+    pdfFile: "papers/AL2002_Labs_10_to_14_Manuals.pdf",
+    pdfPage: 14,
     questions: [
       {
-        label: "Q1: Diabetes Prediction (Single-Layer) | Q2: Breast Cancer (2-Layer) | Q3: Stroke (3-Layer + Imbalance)",
-        meta: "Full-Length Multi-Question Final Lab (Q1–Q3)",
-        intuition: "A Single-Layer Perceptron can only draw ONE straight line through data (like Logistic Regression). Adding hidden ReLU layers lets the network fold space and carve curved decision boundaries — and on skewed medical data (95% healthy vs 5% stroke), accuracy lies unless you inspect Recall and F1!",
+        label: "Q1: Diabetes Prediction Using Single-Layer Perceptron",
+        meta: "Lab 10 Exercise Q1 (PDF p. 14)",
+        intuition: "A Single-Layer Perceptron (1 neuron with Sigmoid, zero hidden layers) acts just like Logistic Regression: it learns one straight decision boundary across standardized medical readings.",
         parts: [
-          "Q1 (Diabetes): Clean impossible 0-glucose/BMI values, split/scale, Dense(1, sigmoid), confusion matrix",
-          "Q2 (Breast Cancer): Drop id/Unnamed: 32, map M=1/B=0, Input(30)->Dense(16, relu)->Dense(1, sigmoid)",
-          "Q3 (Stroke): Impute bmi median, get_dummies, stratify=y split, 32->16->1 ANN & Accuracy Paradox analysis"
+          "Load Pima Indians Diabetes CSV (Kaggle), display head(5) and info()",
+          "Inspect and handle missing values; separate X and target Outcome (0/1)",
+          "Split 80/20 + StandardScaler fitted on X_train only",
+          "Build 1-neuron Sigmoid Perceptron, compile Adam + binary_crossentropy, train 50 epochs (batch 16)",
+          "Evaluate accuracy, loss, precision, recall, F1-score, and confusion matrix"
         ],
         dryRun: [
-          "Accuracy Paradox: if 95 of 100 patients are class 0, predicting 0 for EVERYONE scores 95% accuracy with Recall = 0.00!",
-          "Always use train_test_split(..., stratify=y) on imbalanced targets so train & test keep the same positive ratio."
+          "Input shape = (8,) features -> Sequential([Input(shape=(8,)), Dense(1, activation='sigmoid')]).",
+          "Convert predicted probabilities > 0.5 to binary 0/1 classes before precision_score / recall_score / confusion_matrix."
         ],
         trapPair: {
-          bad: "# Using accuracy alone on imbalanced Stroke data hides 0% stroke detection!",
-          good: "# Always print classification_report + confusion_matrix + use stratify=y:\nprint(classification_report(y_test, preds, zero_division=0))"
+          bad: "# Fitting StandardScaler on full X before split leaks test mean/std!",
+          good: "# Split FIRST, fit ONLY on X_train:\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)\nsc = StandardScaler()\nX_tr = sc.fit_transform(X_tr); X_te = sc.transform(X_te)"
         },
-        statement: `Q1 (Diabetes - diabetes.csv, target Outcome): Inspect head/info, impute missing/zero health readings, split 80/20, StandardScaler (fit on train only), build Single-Layer Perceptron Dense(1, sigmoid), compile Adam + binary_crossentropy, train 50 epochs (batch 16), print metrics + confusion matrix.
-Q2 (Breast Cancer - data.csv, target diagnosis M=1/B=0): Drop id & Unnamed: 32, split 80/20, scale, build 2-layer NN (Input(30) -> Dense(16, relu) -> Dense(1, sigmoid)), train 50 epochs, evaluate full metrics.
-Q3 (Stroke - healthcare-dataset-stroke-data.csv, target stroke): Drop id, fill missing bmi with median, one-hot encode categoricals (pd.get_dummies), split 80/20 with stratify=y, scale, build 3-layer NN (32 ReLU -> 16 ReLU -> 1 Sigmoid), train 50 epochs, and explain the accuracy paradox on imbalanced classes.`,
-        explanation: "Every problem follows the same 6-step pipeline: load & clean -> split -> scale fit on train -> Keras Sequential -> fit -> metrics + confusion matrix."
+        statement: `Lab 10 Exercise — Q1: Diabetes Prediction Using Single-Layer Perceptron (PDF p. 14)
+A healthcare organization wants to develop an AI-based system that predicts whether a patient has diabetes based on medical information. You are required to develop a Single-Layer Perceptron using TensorFlow and a real-world dataset from Kaggle.
+Dataset: https://www.kaggle.com/datasets/kumargh/pimaindiansdiabetescsv
+Target Variable: Outcome (0 = No Diabetes, 1 = Diabetes)
+
+Requirements:
+1. Download the dataset from Kaggle and load it using Pandas.
+2. Display the first five records and dataset information.
+3. Check for missing values and handle them appropriately.
+4. Separate input features (X) and target variable (y).
+5. Split the dataset into 80% training and 20% testing data.
+6. Apply StandardScaler to standardize the features.
+7. Build a Single-Layer Perceptron using TensorFlow with one output neuron and sigmoid activation.
+8. Compile the model using Adam optimizer, binary cross-entropy loss and accuracy metric.
+9. Train the model for 50 epochs with a batch size of 16.
+10. Evaluate the model using testing data and display accuracy, loss, precision, recall, F1-score and confusion matrix.`,
+        explanation: "Threshold model.predict(X_test) > 0.5 to compute precision, recall, F1, and confusion_matrix cleanly."
+      },
+      {
+        label: "Q2: Breast Cancer Classification Using Two-Layer Neural Network",
+        meta: "Lab 10 Exercise Q2 (PDF pp. 14–15)",
+        intuition: "Adding one hidden ReLU layer (16 neurons) lets the network combine pairs of cell-nucleus features into curved, non-linear cancer detection boundaries.",
+        parts: [
+          "Load Breast Cancer Wisconsin data.csv; display shape, columns & head(5)",
+          "Drop id & empty Unnamed: 32 columns; encode diagnosis M=1, B=0",
+          "80/20 split + StandardScaler (fit on train only)",
+          "Build Input(30) -> Dense(16, relu) -> Dense(1, sigmoid); train 50 epochs (batch 16); full metrics"
+        ],
+        dryRun: [
+          "Drop ['id', 'Unnamed: 32'] with errors='ignore' so the script never crashes if Unnamed: 32 isn't present.",
+          "y = df['diagnosis'].map({'M': 1, 'B': 0})."
+        ],
+        trapPair: {
+          bad: "df = df.drop(['id', 'Unnamed: 32'], axis=1)  # KeyError if Unnamed: 32 is absent!",
+          good: "df = df.drop(columns=[c for c in ['id', 'Unnamed: 32'] if c in df.columns])"
+        },
+        statement: `Lab 10 Exercise — Q2: Breast Cancer Classification Using Two-Layer Neural Network (PDF pp. 14–15)
+A hospital wants to develop an intelligent system that identifies whether a breast tumor is benign or malignant based on measurements extracted from cell nuclei. You are required to develop a neural network using TensorFlow with one hidden layer and one output layer.
+Dataset: Breast Cancer Wisconsin Dataset
+Target Variable: diagnosis (M = Malignant (1), B = Benign (0))
+
+Requirements:
+1. Download the dataset from Kaggle and load it using Pandas.
+2. Display the dataset shape, column names and first five records.
+3. Remove unnecessary columns such as id and empty columns.
+4. Convert the target labels into numerical values (M = 1, B = 0).
+5. Separate input features (X) and target variable (y).
+6. Split the dataset into 80% training and 20% testing data.
+7. Standardize the input features using StandardScaler.
+8. Build a Two-Layer Neural Network using TensorFlow with the following architecture:
+   - Input layer: 30 features.
+   - Hidden layer: 16 neurons with ReLU activation.
+   - Output layer: 1 neuron with Sigmoid activation.
+9. Compile the model using Adam optimizer and binary cross-entropy loss.
+10. Train the model for 50 epochs with a batch size of 16.
+11. Evaluate the model using testing data.
+12. Display accuracy, loss, precision, recall, F1-score and confusion matrix.`,
+        explanation: "Use errors='ignore' when dropping id / Unnamed: 32 and verify X.shape[1] == 30."
+      },
+      {
+        label: "Q3: Stroke Prediction Using Three-Layer Neural Network",
+        meta: "Lab 10 Exercise Q3 (PDF pp. 15–16)",
+        intuition: "Because only ~5% of patients in the stroke dataset had a stroke, a dummy classifier predicting '0 for everyone' hits 95% accuracy while missing 100% of real strokes! That's the Accuracy Paradox — which is why Recall, F1, Confusion Matrix, and stratify=y matter.",
+        parts: [
+          "Drop id; impute missing bmi with median (on train); One-Hot encode categoricals",
+          "Split 80/20 with stratify=y; apply StandardScaler",
+          "Build 3-Layer ANN: Hidden 32 ReLU -> Hidden 16 ReLU -> Output 1 Sigmoid; 50 epochs",
+          "Report metrics + confusion matrix + explain Accuracy Paradox on imbalanced classes"
+        ],
+        dryRun: [
+          "train_test_split(X, y, test_size=0.2, random_state=42, stratify=y) keeps the exact same ~5% stroke rate in both train and test.",
+          "Always inspect confusion_matrix(y_test, preds) so false negatives are visible immediately."
+        ],
+        trapPair: {
+          bad: "# Evaluating imbalanced stroke data solely by accuracy hides 0% recall!",
+          good: "# Always stratify split and inspect Precision, Recall, F1 & Confusion Matrix:\nprint(classification_report(y_test, preds, zero_division=0))"
+        },
+        statement: `Lab 10 Exercise — Q3: Stroke Prediction Using Three-Layer Neural Network (PDF pp. 15–16)
+A medical research center wants to develop an AI system that predicts whether a patient is likely to experience a stroke based on medical history, lifestyle and health conditions. The dataset contains both numerical and categorical information, along with missing values.
+Dataset: Healthcare Stroke Prediction Dataset
+Target Variable: stroke (0 = No Stroke, 1 = Stroke)
+
+Requirements:
+1. Download the dataset from Kaggle and load it using Pandas.
+2. Display the first five records and identify missing values.
+3. Remove the unnecessary id column.
+4. Handle missing values in the BMI column.
+5. Convert categorical features into numerical values using an appropriate encoding technique.
+6. Separate input features (X) and target variable (y).
+7. Split the dataset into 80% training and 20% testing data using stratification.
+8. Apply StandardScaler to standardize the input features.
+9. Build a Three-Layer Neural Network using TensorFlow with the following architecture:
+   - Input layer: Features from the preprocessed dataset.
+   - Hidden layer 1: 32 neurons with ReLU activation.
+   - Hidden layer 2: 16 neurons with ReLU activation.
+   - Output layer: 1 neuron with Sigmoid activation.
+10. Compile the model using Adam optimizer and binary cross-entropy loss.
+11. Train the model for 50 epochs with a batch size of 16.
+12. Evaluate the model using testing data.
+13. Display accuracy, loss, precision, recall, F1-score and confusion matrix.
+14. Explain why accuracy alone may not be sufficient for evaluating a model trained on an imbalanced dataset.`,
+        explanation: "Use pd.get_dummies(..., drop_first=True) + align columns after split, and pass stratify=y to preserve rare stroke positives."
       }
     ]
   },
 
   "lab-11a": {
     title: "Lab Manual 11A: Overfitting, Learning Curves, K-Fold CV, EarlyStopping & Dropout",
-    source: "AI-Lab 11 Manual (Course Manual)",
-    pdfPage: null,
+    source: "AL-2002 Lab Manual 11A (Labs 10–14 PDF pp. 29–45)",
+    pdfFile: "papers/AL2002_Labs_10_to_14_Manuals.pdf",
+    pdfPage: 43,
     questions: [
       {
-        label: "Q1: Titanic Learning Curves | Q2: Breast Cancer 5-Fold CV | Q3: Heart Failure Regularization",
-        meta: "Full-Length Multi-Question Final Lab (Q1–Q3)",
-        intuition: "Overfitting is memorizing the textbook without learning the rules: your practice score hits 99% while the unseen validation exam gets worse every epoch! EarlyStopping stops training right when validation loss bottoms out, and Dropout randomly turns off neurons so no single path memorizes noise.",
+        label: "Question 1: Titanic Survival Prediction — Learning Curves & Capacity Tuning",
+        meta: "Lab 11A Question 1 (PDF p. 43)",
+        intuition: "Learning curves are like an MRI scan for neural networks: if Training Loss sinks toward 0 while Validation Loss starts climbing upward, your model is memorizing training noise instead of learning general rules!",
         parts: [
-          "Q1 (Titanic): Train 2-hidden-layer ANN with validation_split=0.2 & plot Loss/Accuracy curves",
-          "Q2 (Breast Cancer 5-Fold): Fresh build_model() + StandardScaler INSIDE every KFold loop iteration",
-          "Q3 (Heart Failure): Compare Baseline vs EarlyStopping(patience=5, restore_best_weights=True) vs +Dropout(0.3, 0.5)"
+          "Load Titanic train.csv, clean nulls & encode categoricals, separate X and Survived",
+          "Split 80/20 train/validation, build >= 2 hidden-layer Keras ANN",
+          "Train 50 epochs, plot Training vs Validation Loss AND Accuracy curves",
+          "Diagnose underfitting/overfitting & compare modified architecture"
         ],
         dryRun: [
-          "Diagnosis rule: train_loss goes down while val_loss bends UP -> Overfitting!",
-          "restore_best_weights=True rolls weights back to the lowest-val_loss epoch instead of keeping the degraded last epoch."
+          "Overfitting signature: train_acc climbs to ~92% while val_acc stalls at ~78% and val_loss bends UP.",
+          "Underfitting signature: BOTH train_loss and val_loss stay high together."
+        ],
+        trapPair: {
+          bad: "# Judging overfitting solely from final training accuracy misses diverging validation loss!",
+          good: "# Always plot BOTH loss and val_loss side-by-side from history.history:\nplt.plot(h.history['loss']); plt.plot(h.history['val_loss'])"
+        },
+        statement: `Lab 11A — Question 1: Titanic Survival Prediction (PDF p. 43)
+Dataset: Titanic Machine Learning from Disaster (https://www.kaggle.com/competitions/titanic/data — train.csv and test.csv)
+Scenario: A shipping company wants to develop a machine learning system that can predict whether a passenger would survive a ship accident. You are given passenger information, including age, gender, ticket class, and fare. Your task is to develop an Artificial Neural Network (ANN) that predicts passenger survival and investigates whether the model is learning properly or suffering from overfitting or underfitting.
+
+Tasks:
+1. Download the Titanic dataset from Kaggle and load it using Pandas.
+2. Perform data preprocessing, handle missing values, and convert categorical features into numerical values.
+3. Separate the input features and target variable (Survived).
+4. Divide the dataset into 80% training and 20% validation data.
+5. Build an ANN using TensorFlow/Keras with at least two hidden layers.
+6. Train the model for 50 epochs and record training and validation loss and accuracy.
+7. Plot two learning curves: Training Loss vs Validation Loss, and Training Accuracy vs Validation Accuracy.
+8. Analyze the graphs and identify whether the model is overfitting, underfitting, or performing well.
+9. Modify the network architecture (number of neurons or hidden layers) and observe how the learning curves change.
+Required Output: Accuracy, loss values, and both learning curve graphs.`,
+        explanation: "Always create separate figures for Loss and Accuracy curves and compare a larger vs regularized/smaller hidden-layer variant."
+      },
+      {
+        label: "Question 2: Breast Cancer Classification — 5-Fold Cross Validation",
+        meta: "Lab 11A Question 2 (PDF pp. 43–44)",
+        intuition: "One lucky 80/20 split can give 99% by chance, while a harder split gives 93%. 5-Fold CV evaluates your model on ALL 5 non-overlapping 20% test chunks — giving an honest average score!",
+        parts: [
+          "Load Breast Cancer data.csv, drop ID columns, encode diagnosis M=1/B=0",
+          "Run KFold(n_splits=5, shuffle=True, random_state=42)",
+          "Fit StandardScaler AND build a FRESH model INSIDE every fold iteration",
+          "Print all 5 individual fold accuracies and mean CV accuracy"
+        ],
+        dryRun: [
+          "5 folds x (80% train, 20% val): each patient appears in validation EXACTLY once.",
+          "Mean score = np.mean(fold_scores) +/- np.std(fold_scores)."
         ],
         trapPair: {
           bad: "# Building the Keras model ONCE outside the K-Fold loop leaks Fold 1 weights into Fold 2!",
-          good: "# Always instantiate inside the loop:\nfor tr, va in kf.split(X):\n    model = build_model(X.shape[1])"
+          good: "# Always instantiate inside the fold loop:\nfor tr, va in kf.split(X):\n    sc = StandardScaler().fit(X[tr])\n    model = build_model(X.shape[1])"
         },
-        statement: `Q1 (Titanic): Clean train.csv, split 80/20, scale, train 2-hidden-layer ANN with validation_split=0.2 for 50 epochs, and plot BOTH Loss and Accuracy curves to diagnose underfitting vs overfitting.
-Q2 (Breast Cancer 5-Fold CV): Run KFold(n_splits=5, shuffle=True, random_state=42), building and compiling a FRESH model inside each fold + fitting scaler inside each fold; report all 5 accuracies and their mean.
-Q3 (Heart Failure): Compare 3 models on DEATH_EVENT: (1) Baseline 2-layer ANN, (2) + EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True), (3) + Dropout(0.3 & 0.5) + EarlyStopping; print stopped epoch and compare plots.`,
-        explanation: "Never reuse a compiled neural network across folds and always pair EarlyStopping with restore_best_weights=True."
+        statement: `Lab 11A — Question 2: Breast Cancer Classification (PDF pp. 43–44)
+Dataset: Breast Cancer Wisconsin (Diagnostic) (https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data — File: data.csv)
+Scenario: The research center wants to ensure that the model performs consistently on different portions of the dataset rather than depending on only one train-test split.
+
+Tasks:
+1. Download the Breast Cancer Wisconsin dataset from Kaggle.
+2. Load the dataset using Pandas and perform necessary preprocessing.
+3. Remove unnecessary columns, such as ID, and separate the features from the target variable (diagnosis).
+4. Convert the diagnosis labels into numerical values and normalize the features.
+5. Apply 5-Fold Cross Validation using KFold from Scikit-learn.
+6. Build a Logistic Regression or ANN classification model.
+7. Train the model five times, using four folds for training and one fold for testing in each iteration.
+8. Calculate the accuracy for each fold separately.
+9. Calculate and display the average accuracy across all five folds.
+10. Compare the five results and explain why K-Fold Cross Validation provides a more reliable performance evaluation than using only one train-test split.
+Required Output: Five individual accuracy scores and the average cross-validation accuracy.`,
+        explanation: "Create a build_model() helper and fit StandardScaler inside each fold so zero validation data leaks."
+      },
+      {
+        label: "Question 3: Heart Failure Prediction — Early Stopping & Dropout Comparison",
+        meta: "Lab 11A Question 3 (PDF pp. 44–45)",
+        intuition: "EarlyStopping stops training the moment validation loss stops improving and rewinds to the best checkpoint; Dropout randomly turns off 30%–50% of neurons each batch so the network learns redundant, generalizable patterns!",
+        parts: [
+          "Load heart_failure_clinical_records_dataset.csv, split 80/20 & scale (target DEATH_EVENT)",
+          "Model 1: Baseline >= 2-hidden-layer ANN (50 epochs, no EarlyStopping/Dropout)",
+          "Model 2: Baseline + EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True); print stopped epoch",
+          "Model 3: EarlyStopping + Dropout(0.3) and Dropout(0.5); compare all 3 curves & explain generalization"
+        ],
+        dryRun: [
+          "If validation loss hits minimum at epoch 14 and worsens for 5 straight epochs -> stops at epoch 19, restores epoch 14 weights!",
+          "Print len(history.history['loss']) to show the exact stopped epoch."
+        ],
+        trapPair: {
+          bad: "# Omitting restore_best_weights=True keeps degraded weights from the final patience epoch!",
+          good: "EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)"
+        },
+        statement: `Lab 11A — Question 3: Heart Failure Prediction (PDF pp. 44–45)
+Dataset: Heart Failure Prediction Dataset (https://www.kaggle.com/datasets/andrewmvd/heart-failure-clinical-data — File: heart_failure_clinical_records_dataset.csv)
+Scenario: During initial experiments, the model achieves very high training accuracy but performs poorly on validation data. Your task is to improve the model's generalization using Early Stopping and Dropout.
+
+Tasks:
+1. Download the Heart Failure Prediction dataset from Kaggle and load it using Pandas.
+2. Perform preprocessing and separate the input features from the target variable (DEATH_EVENT).
+3. Divide the dataset into 80% training and 20% validation data.
+4. Build an ANN using TensorFlow/Keras with at least two hidden layers.
+5. Initially train the model without using Early Stopping or Dropout for 50 epochs.
+6. Plot training and validation loss and accuracy to investigate overfitting.
+7. Apply Early Stopping: monitor='val_loss', patience=5, restore_best_weights=True.
+8. Train the model again and observe at which epoch the training stops.
+9. Add Dropout layers with rates of 0.3 and 0.5 to the network and train the model again.
+10. Compare performance of: (a) ANN without Early Stopping & Dropout, (b) ANN with Early Stopping, (c) ANN with Early Stopping & Dropout.
+11. Plot and compare the learning curves of all three models.
+12. Explain which approach provides better generalization and why.
+Required Output: Comparison of training and validation accuracy, loss graphs, and the epoch at which Early Stopping terminates training.`,
+        explanation: "Use len(h2.history['loss']) and len(h3.history['loss']) to print exact stopped epochs alongside side-by-side comparison curves."
       }
     ]
   },
 
   "lab-11b": {
     title: "Lab Manual 11B (DS): Explainable AI (XAI) — LIME & SHAP",
-    source: "AI-Lab 11 Manual DS (Course Manual)",
-    pdfPage: null,
+    source: "AL-2002 Lab Manual 11B DS (Labs 10–14 PDF pp. 17–28)",
+    pdfFile: "papers/AL2002_Labs_10_to_14_Manuals.pdf",
+    pdfPage: 27,
     questions: [
       {
-        label: "Q1: Flood Probability (LIME + SHAP) | Q2: HR Attrition (SHAP TreeExplainer) | Q3: Fraud (Balanced RF + LIME vs SHAP)",
-        meta: "Full-Length Multi-Question Final Lab (Q1–Q3)",
-        intuition: "LIME acts like poking one patient's numbers slightly left and right to fit a quick local ruler around JUST that person. SHAP works like splitting a team bonus fairly using Shapley math — every feature gets an exact dollar credit adding up from the average baseline to this exact prediction!",
+        label: "Q1: Flood Probability Prediction — Random Forest Regressor + LIME & SHAP",
+        meta: "Lab 11B Exercise Q1 (PDF p. 27)",
+        intuition: "LIME acts like poking one region's weather numbers slightly left and right to fit a local linear rule around THAT prediction. SHAP computes exact cooperative Shapley credits showing how every hazard feature pushed the flood probability above or below the dataset average!",
         parts: [
-          "Q1 (Flood): RandomForestRegressor + LimeTabularExplainer(mode='regression') + SHAP TreeExplainer",
-          "Q2 (HR Attrition): RandomForestClassifier + global SHAP summary_plot + local waterfall plot",
-          "Q3 (Fraud): Stratified split + class_weight='balanced' + compare local surrogate vs Shapley explanations"
+          "Load flood train.csv, split 80/20 (target FloodProbability)",
+          "Train RandomForestRegressor & predict one test instance",
+          "Run LimeTabularExplainer(mode='regression', num_features=5)",
+          "Run shap.TreeExplainer -> global summary_plot + individual waterfall plot"
         ],
         dryRun: [
-          "SHAP identity: base_value E[f(X)] + sum(shap_values_i) == exact model prediction f(x)!",
-          "For classification RF in LIME, always pass rf.predict_proba (probabilities), NOT rf.predict (hard 0/1 classes)!"
+          "Notice mode='regression' in LIME expects rf.predict (1D float output), NOT predict_proba!",
+          "SHAP identity: explainer.expected_value + shap_values[i].sum() == rf.predict(X_test.iloc[[i]])[0]."
         ],
         trapPair: {
-          bad: "# Passing predict() to LIME classifier crashes with shape/probability errors!\nlime_exp.explain_instance(x_row, rf.predict)",
-          good: "# Classifier -> predict_proba; Regressor -> predict:\nlime_exp.explain_instance(x_row, rf.predict_proba, num_features=5)"
+          bad: "# Using mode='classification' on a regressor crashes LIME!",
+          good: "LimeTabularExplainer(X_train.values, feature_names=X.columns.tolist(), mode='regression')"
         },
-        statement: `Q1 (Flood train.csv): Train RandomForestRegressor, explain 1 test record with LimeTabularExplainer(mode='regression', num_features=5) + shap.TreeExplainer summary & waterfall plots.
-Q2 (IBM HR Attrition): Encode categoricals, train RandomForestClassifier(n_estimators=100), run TreeExplainer to produce global summary_plot and local waterfall plot.
-Q3 (Credit Card Fraud creditcard.csv): Stratified 80/20 split, handle extreme imbalance via class_weight='balanced', explain a fraud transaction with both LIME and SHAP, and contrast local surrogate approximation vs Shapley game-theoretic attributions.`,
-        explanation: "Notice TreeExplainer gives fast exact Shapley attributions for tree ensembles, while LIME fits a stochastic local linear surrogate around perturbed samples."
+        statement: `Lab 11B Exercise — Q1: Flood Probability Prediction (PDF p. 27)
+A disaster management organization wants to develop an intelligent system that predicts the probability of flooding in different areas and wants to understand which factors contribute most.
+Dataset: https://www.kaggle.com/competitions/predict-the-flood/
+
+Programming Tasks:
+1. Download the dataset from Kaggle and load the training CSV file using Pandas.
+2. Explore the dataset and identify the input features and target variable (FloodProbability).
+3. Handle missing values, if any, and divide the dataset into 80% training and 20% testing sets.
+4. Train a Random Forest Regressor to predict flood probability.
+5. Select one record from the testing dataset and predict its flood probability.
+6. Apply LIME to explain the selected prediction using the five most influential features.
+7. Apply SHAP TreeExplainer and generate a SHAP summary plot to identify the most influential features across the dataset.
+8. Generate a SHAP waterfall plot to explain the selected prediction.
+Expected Output: Predicted flood probability, LIME explanation, SHAP summary plot, and SHAP waterfall plot.`,
+        explanation: "Use shap.Explainer(rf) / TreeExplainer(rf)(X_test) so waterfall_plot receives a clean single Explanation object."
+      },
+      {
+        label: "Q2: IBM HR Employee Attrition — SHAP Summary & Waterfall",
+        meta: "Lab 11B Exercise Q2 (PDF pp. 27–28)",
+        intuition: "HR needs both the macro picture ('Does Overtime drive attrition across all 1,470 staff?') AND the local picture ('Why is Employee #42 flagged to Leave?'). SHAP summary_plot answers the macro view while waterfall answers the local view!",
+        parts: [
+          "Load IBM HR CSV (1,470 rows, 35 features, target Attrition)",
+          "Encode categoricals; 80/20 split; train RandomForestClassifier(n_estimators=100)",
+          "Predict Stay vs Leave on test set",
+          "Run SHAP TreeExplainer -> global summary_plot + single-employee waterfall plot"
+        ],
+        dryRun: [
+          "For binary RandomForestClassifier in SHAP, select positive class 1 slice: exp[:, :, 1] for waterfall & summary plots.",
+          "Encode Attrition ('Yes'->1, 'No'->0) cleanly before training."
+        ],
+        trapPair: {
+          bad: "# Passing a 3D SHAP array (samples, features, 2 classes) directly into waterfall crashes!",
+          good: "# Slice class 1 explanation:\nshap_exp = shap.TreeExplainer(rf)(X_test)\nshap.plots.waterfall(shap_exp[0, :, 1])"
+        },
+        statement: `Lab 11B Exercise — Q2: IBM HR Employee Attrition (PDF pp. 27–28)
+A multinational company is facing difficulties retaining its employees. The HR department wants to develop a machine learning system that predicts whether an employee will Stay or Leave and understand why.
+Dataset: https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset? (1,470 records, 35 features, target: Attrition)
+
+Tasks:
+1. Download the dataset from Kaggle and load the CSV file using Pandas.
+2. Explore the dataset and select relevant employee features. Use Attrition as the target variable.
+3. Convert categorical features into numerical form and divide the dataset into 80% training and 20% testing sets.
+4. Train a Random Forest Classifier with 100 estimators.
+5. Predict whether employees in the testing dataset will Stay or Leave.
+6. Apply SHAP TreeExplainer to calculate the contribution of each feature.
+7. Generate a SHAP summary plot to identify the most influential factors affecting employee resignation.
+8. Select one employee and generate a SHAP waterfall plot to explain why the model predicts that the employee will Stay or Leave.
+Expected Output: Employee attrition prediction, SHAP summary plot, and individual SHAP waterfall plot.`,
+        explanation: "Slice [:, :, 1] on binary classification TreeExplainer outputs before plotting summary_plot and waterfall."
+      },
+      {
+        label: "Q3: Credit Card Fraud Detection — Class Imbalance + LIME vs SHAP Comparison",
+        meta: "Lab 11B Exercise Q3 (PDF p. 28)",
+        intuition: "Out of 284,807 transactions, only 492 (0.17%) are fraud! Using class_weight='balanced' and stratify=y forces Random Forest to care about rare fraud cases, letting LIME and SHAP reveal which V1..V28 / Amount features triggered a fraud alert.",
+        parts: [
+          "Load creditcard.csv (Time, V1..V28, Amount, target Class 0/1)",
+          "Stratified train/test split + handle imbalance (class_weight='balanced' or SMOTE on train)",
+          "Train RandomForestClassifier(n_estimators=100), explain 1 transaction via LIME (top 5) & SHAP",
+          "Generate SHAP summary + waterfall plots and contrast LIME vs SHAP mathematically"
+        ],
+        dryRun: [
+          "LIME classifier calls rf.predict_proba (never rf.predict!).",
+          "LIME is faster & local-linear (varies slightly per random perturbation run), whereas SHAP gives exact additive Shapley credits consistent both globally and locally."
+        ],
+        trapPair: {
+          bad: "# Passing rf.predict instead of rf.predict_proba to LIME classifier!",
+          good: "lime_exp.explain_instance(x_row, rf.predict_proba, num_features=5)"
+        },
+        statement: `Lab 11B Exercise — Q3: Credit Card Fraud Detection (PDF p. 28)
+A banking company wants to develop an intelligent fraud detection system that identifies whether a credit card transaction is Genuine or Fraudulent and understand which features influence the fraud prediction.
+Dataset: https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud? (284,807 transactions, 492 fraud, features: Time, Amount, V1..V28, target: Class 0=Genuine, 1=Fraudulent)
+
+Programming Tasks:
+1. Download the dataset from Kaggle and load creditcard.csv using Pandas.
+2. Explore the dataset and identify input features and the target column (Class).
+3. Divide the dataset into training and testing sets. Apply appropriate handling for class imbalance.
+4. Train a Random Forest Classifier with 100 estimators.
+5. Select one transaction from the testing dataset and predict whether it is Genuine or Fraudulent.
+6. Apply LIME to explain the selected transaction's prediction using the five most influential features.
+7. Apply SHAP TreeExplainer to calculate feature contributions.
+8. Generate a SHAP summary plot to identify the most influential features across transactions.
+9. Generate a SHAP waterfall plot to explain the selected transaction's prediction.
+10. Compare the explanations generated by LIME and SHAP.
+Expected Output: Fraud prediction, LIME feature-contribution graph, SHAP summary plot, SHAP waterfall plot, and comparison of both explanation techniques.`,
+        explanation: "Use a balanced RF or train-only oversampling + sample 1,000 test rows for fast SHAP summary plotting on large transaction tables."
       }
     ]
   },
 
   "lab-12": {
     title: "Lab Manual 12 (DS): Ensemble Learning — Voting, Blending & Stacking",
-    source: "AI-Lab 12 Manual DS (Course Manual)",
-    pdfPage: null,
+    source: "AL-2002 Lab Manual 12 DS (Labs 10–14 PDF pp. 46–58)",
+    pdfFile: "papers/AL2002_Labs_10_to_14_Manuals.pdf",
+    pdfPage: 57,
     questions: [
       {
-        label: "Q1: Mushroom Voting | Q2: Bank Marketing 70/30 Blending | Q3: Telco Churn 5-Fold Stacking",
-        meta: "Full-Length Multi-Question Final Lab (Q1–Q3)",
-        intuition: "Instead of trusting one single doctor, ask three specialists! Hard Voting counts raised hands (majority class); Soft Voting averages confidence scores (probabilities); Blending teaches a head coach using a 30% holdout quiz; Stacking trains that head coach cleanly across 5-Fold out-of-fold predictions.",
+        label: "Q1: Mushroom Classification — Hard Voting vs Soft Voting",
+        meta: "Lab 12 Exercise Q1 (PDF p. 57)",
+        intuition: "Hard Voting counts raised hands (2 out of 3 models say Poisonous -> Poisonous). Soft Voting averages probability confidence scores — so one super-confident 98% model beats two shaky 51% models!",
         parts: [
-          "Q1 (Mushroom): Train LR, DT, RF + VotingClassifier('hard') & VotingClassifier('soft')",
-          "Q2 (Bank Marketing): Split train 70/30 -> fit base models on 70% -> predict_proba on 30% holdout -> meta LogisticRegression",
-          "Q3 (Telco Churn): Coerce TotalCharges numeric, StackingClassifier with SVC(probability=True) & cv=5"
+          "Load Mushroom CSV, handle missing values & encode categoricals, 80/20 split",
+          "Train LogisticRegression, DecisionTreeClassifier, RandomForestClassifier",
+          "Combine with VotingClassifier(voting='hard') and VotingClassifier(voting='soft')",
+          "Compute all 5 accuracies and plot bar chart comparing all 5 models"
         ],
         dryRun: [
-          "Soft Voting & Meta Stacking REQUIRE probability outputs -> SVC MUST set probability=True!",
-          "Blending meta-matrix shape = (n_holdout, 3) created via np.column_stack([m1.predict_proba(X_hold)[:, 1], ...])."
+          "All 3 estimators (LR, DT, RF) natively expose .predict_proba() -> Soft Voting works cleanly without extra flags."
         ],
         trapPair: {
-          bad: "# Default SVC raises AttributeError on soft Voting / predict_proba!\nSVC(kernel='rbf')",
-          good: "# Enable Platt probability scaling on SVC:\nSVC(kernel='rbf', probability=True, random_state=42)"
+          bad: "# Fitting VotingClassifier with already-fitted models vs passing fresh tuples:",
+          good: "# Pass clean named estimator tuples to VotingClassifier:\nVotingClassifier([('lr', LogisticRegression(max_iter=1000)), ('dt', DecisionTreeClassifier()), ('rf', RandomForestClassifier())], voting='soft')"
         },
-        statement: `Q1 (Mushrooms): Train LogisticRegression, DecisionTree, RandomForest + VotingClassifier(voting='hard') + VotingClassifier(voting='soft'); print all 5 accuracies and bar chart.
-Q2 (Bank Marketing): Split train 70/30 into base vs holdout; fit RF, DT, SVC(probability=True) on base; stack .predict_proba()[:, 1] columns via np.hstack/np.column_stack on holdout to train a LogisticRegression meta-model; evaluate on test.
-Q3 (Telco Churn): Clean TotalCharges via pd.to_numeric(errors='coerce'), encode & scale, build StackingClassifier([('lr', ...), ('rf', ...), ('svc', SVC(probability=True))], final_estimator=DecisionTreeClassifier(), cv=5) and evaluate accuracy, precision, recall, F1.`,
-        explanation: "Stacking uses K-Fold out-of-fold predictions so every training row informs the meta-model safely without overfitting."
+        statement: `Lab 12 Exercise — Q1: Mushroom Classification (PDF p. 57)
+A food inspection department wants to classify mushrooms as edible or poisonous based on cap shape, cap color, odor, gill size, gill color and stalk shape.
+Dataset: https://www.kaggle.com/competitions/mushroom-classification/overview?
+
+Tasks:
+1. Load the dataset and perform exploratory data analysis.
+2. Handle missing values and encode categorical features.
+3. Separate input features and target labels.
+4. Split the dataset into 80% training and 20% testing data.
+5. Train three classification models: Logistic Regression, Decision Tree, Random Forest.
+6. Implement Hard Voting to combine the class predictions of all three models.
+7. Implement Soft Voting to combine their predicted probabilities.
+8. Calculate the accuracy of each individual model and both voting techniques.
+9. Display a bar chart comparing the performance of all five models.`,
+        explanation: "One-hot encode X (and LabelEncode target class e/p -> 0/1) cleanly after train_test_split."
+      },
+      {
+        label: "Q2: Bank Marketing Deposit Prediction — 70/30 Holdout Blending",
+        meta: "Lab 12 Exercise Q2 (PDF pp. 57–58)",
+        intuition: "Blending splits your training set into 70% practice + 30% holdout quiz: base models (RF, DT, SVM) study the 70%, take the 30% holdout quiz to produce probability columns, and a LogisticRegression coach learns how much to trust each base model!",
+        parts: [
+          "Load Bank Marketing dataset, clean unknowns/categoricals, split 80% train / 20% test",
+          "Split 80% train further into 70% base_train and 30% holdout_val",
+          "Fit RF, DT, and SVC(probability=True) on base_train",
+          "Stack .predict_proba()[:, 1] columns on holdout_val -> train LogisticRegression meta-model",
+          "Pass test base predictions to meta-model; print accuracy & comparison bar chart"
+        ],
+        dryRun: [
+          "Meta feature matrix on holdout: np.column_stack([m.predict_proba(X_hold)[:, 1] for m in base_models]) -> shape (n_hold, 3).",
+          "Meta feature matrix on test MUST use the EXACT same 3 base models in the exact same column order!"
+        ],
+        trapPair: {
+          bad: "# Default SVC() has probability=False -> AttributeError on .predict_proba()!",
+          good: "# Always enable Platt scaling on SVC:\nSVC(probability=True, random_state=42)"
+        },
+        statement: `Lab 12 Exercise — Q2: Bank Marketing Deposit Prediction (PDF pp. 57–58)
+A commercial bank wants to identify customers who are likely to subscribe to a fixed-term deposit after receiving a marketing call.
+Dataset: https://www.kaggle.com/competitions/msc-ds-bank-marketing-competition/overview?
+
+Tasks:
+1. Load the dataset and perform exploratory data analysis.
+2. Handle missing or unknown values and encode categorical features.
+3. Separate input features and target labels.
+4. Split the dataset into 80% training and 20% testing data.
+5. Further divide the training data into: 70% base training data and 30% holdout validation data.
+6. Train three different classification models on the base training data: Random Forest, Decision Tree, Support Vector Machine (SVM).
+7. Generate probability predictions from all three models on the holdout validation data.
+8. Combine the probability predictions to create a new dataset for training the meta-model.
+9. Train Logistic Regression as the meta-model using the holdout predictions and their corresponding labels.
+10. Generate predictions for the testing data using the base models and pass these predictions to the trained meta-model.
+11. Calculate the accuracy of the Blending model.
+12. Compare the individual models' performance with the Blending model using a bar chart.`,
+        explanation: "Remember to scale numeric features for SVC (using StandardScaler fitted on X_base only) and pass probability=True!"
+      },
+      {
+        label: "Q3: Telco Customer Churn — 5-Fold Stacking Classifier",
+        meta: "Lab 12 Exercise Q3 (PDF p. 58)",
+        intuition: "Blending sacrifices 30% of training data for the holdout split; Stacking gets 100% usage via 5-Fold out-of-fold predictions so every training row teaches the DecisionTree meta-model cleanly without leakage!",
+        parts: [
+          "Load Telco Churn CSV, drop customerID, coerce TotalCharges numeric & impute median, encode & scale",
+          "Split 80/20; fit individual LR, RF, SVC(probability=True) baselines",
+          "Build StackingClassifier(estimators=[('lr',...), ('rf',...), ('svc', SVC(probability=True))], final_estimator=DecisionTreeClassifier(), cv=5)",
+          "Print Accuracy, Precision, Recall, F1 + bar chart comparing base vs Stacking"
+        ],
+        dryRun: [
+          "TotalCharges contains blank strings ' ' in raw Telco Churn CSV -> pd.to_numeric(df['TotalCharges'], errors='coerce') turns blanks into NaN for median imputation!"
+        ],
+        trapPair: {
+          bad: "# Leaving blank strings in TotalCharges keeps the column as object string and fails scaling!",
+          good: "df['TotalCharges'] = pd.to_numeric(df['TotalCharges'], errors='coerce')"
+        },
+        statement: `Lab 12 Exercise — Q3: Telco Customer Churn (PDF p. 58)
+A telecommunications company wants to identify customers who are likely to discontinue their services.
+Dataset: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
+
+Tasks:
+1. Load the dataset and perform exploratory data analysis.
+2. Remove unnecessary columns such as Customer ID.
+3. Handle missing values and convert categorical features into numerical form.
+4. Separate input features and target labels.
+5. Split the dataset into 80% training and 20% testing data.
+6. Train three base classification models: Logistic Regression, Random Forest, Support Vector Machine (SVM).
+7. Implement a Stacking Classifier using the three base models.
+8. Use Decision Tree as the final estimator (meta-model).
+9. Apply 5-fold cross-validation to generate out-of-fold predictions for training the meta-model.
+10. Train the Stacking model and evaluate it on the testing data.
+11. Calculate accuracy, precision, recall and F1-score.
+12. Compare the performance of individual base models with the Stacking model using a bar chart.`,
+        explanation: "Wrap linear/SVC base learners with StandardScaler inside Pipeline or scale numeric features after split so convergence stays fast and clean."
       }
     ]
   },
 
   "lab-13": {
     title: "Lab Manual 13 (DS): Convolutional Neural Networks (CNNs) in PyTorch",
-    source: "AI-Lab 13 Manual DS (Course Manual)",
-    pdfPage: null,
+    source: "AL-2002 Lab Manual 13 DS (Labs 10–14 PDF pp. 74–85)",
+    pdfFile: "papers/AL2002_Labs_10_to_14_Manuals.pdf",
+    pdfPage: 84,
     questions: [
       {
-        label: "Q1: Plant Disease CNN (128x128) | Q2: Brain Tumor MRI (3 Conv + 2 FC) | Q3: Garbage Classification (2 CNNs)",
-        meta: "Full-Length Multi-Question Final Lab (Q1–Q3)",
-        intuition: "Every Conv2d + MaxPool2d(2, 2) pair acts like zooming out on a photo: channel count deepens (3 -> 32 -> 64) to recognize richer textures while height and width cut in half every pool (128 -> 64 -> 32)! And in PyTorch, CrossEntropyLoss expects raw logits — NO Softmax inside forward()!",
+        label: "Q1: PlantVillage Disease Classification — 2-Conv PyTorch CNN (128x128)",
+        meta: "Lab 13 Question 1 (PDF p. 84)",
+        intuition: "Each Conv2d(padding=1) keeps H and W intact while doubling visual pattern channels (3 -> 32 -> 64); each MaxPool2d(2, 2) cuts H and W in half (128 -> 64 -> 32)! And PyTorch's CrossEntropyLoss expects raw logits — NO Softmax in forward()!",
         parts: [
-          "Q1 (Plant): ImageFolder + Resize(128,128) + ToTensor, 2 Conv/Pool layers -> Flatten(64*32*32)",
-          "Q2 (MRI): 3 Conv/Pool blocks -> Flatten(C*16*16) -> 2 hidden FC layers -> Accuracy/Precision/Recall/F1",
-          "Q3 (Garbage 150x150): 70/15/15 train/val/test split comparing 2 CNNs + classification_report + error inspection"
+          "Load PlantVillage images with torchvision.datasets.ImageFolder + Resize((128,128)) + ToTensor()",
+          "80/20 random_split into train/test DataLoaders",
+          "Build 2-Conv PyTorch CNN: Conv(3->32)+ReLU+Pool -> Conv(32->64)+ReLU+Pool -> Flatten(64*32*32) -> FC(128) -> Out(num_classes)",
+          "Train with Adam + CrossEntropyLoss, evaluate test accuracy, plot curves & display 5 samples"
         ],
         dryRun: [
-          "128x128 with 2 MaxPool2d(2,2): 128 -> 64 -> 32 => Linear input = 64 * 32 * 32 = 65536.",
-          "128x128 with 3 MaxPool2d(2,2): 128 -> 64 -> 32 -> 16 => Linear input = out_channels * 16 * 16.",
-          "5-step loop: zero_grad() -> forward -> loss -> backward() -> step()."
+          "Dimension math: (3, 128, 128) -> Pool1 -> (32, 64, 64) -> Pool2 -> (64, 32, 32) -> Flatten = 64 * 32 * 32 = 65536!",
+          "5-step batch loop: optimizer.zero_grad() -> out = model(x) -> loss = criterion(out, y) -> loss.backward() -> optimizer.step()."
         ],
         trapPair: {
-          bad: "# Putting Softmax before CrossEntropyLoss AND forgetting zero_grad()!\nreturn torch.softmax(self.fc(x), dim=1)",
-          good: "# Return RAW LOGITS from forward() + always call optimizer.zero_grad():\nreturn self.fc(x)  # CrossEntropyLoss applies LogSoftmax internally!"
+          bad: "# Two classic PyTorch CNN bugs:\n# 1. Calling torch.softmax() inside forward() with CrossEntropyLoss!\n# 2. Forgetting optimizer.zero_grad() so gradients accumulate!",
+          good: "# Return RAW logits from forward() and zero grads every batch:\noptimizer.zero_grad()\nloss = criterion(model(x), y)\nloss.backward(); optimizer.step()"
         },
-        statement: `Q1 (PlantVillage): ImageFolder + Resize((128,128)) + ToTensor(), 80/20 random_split, 2-Conv PyTorch CNN (3->32->64 with MaxPool2d(2,2)), Flatten(64*32*32 -> 128 -> num_classes), Adam + CrossEntropyLoss, test accuracy & sample predictions.
-Q2 (Brain Tumor MRI): 3 Conv + MaxPool2d layers, Flatten(C*16*16), 2 Hidden FC layers, >=10 epochs, compute Accuracy/Precision/Recall/F1 + loss/accuracy curves.
-Q3 (Garbage 150x150): 70/15/15 train/val/test split, compare 2 distinct CNN architectures with classification_report, learning curves, and misclassified image inspection.`,
-        explanation: "Track H_out = H_in // 2 for every MaxPool2d(2,2) so your nn.Linear flatten dimension never throws a mat1/mat2 RuntimeError."
+        statement: `Lab 13 Exercise — Question 1: Plant Disease Classification (PDF p. 84)
+Kaggle Dataset: https://www.kaggle.com/datasets/emmarex/plantdisease?
+A university agriculture department wants to develop an AI-based system that identifies plant diseases from leaf images using a CNN.
+
+Programming Tasks:
+1. Download the PlantVillage dataset from Kaggle.
+2. Load the images and their corresponding class labels.
+3. Resize images to 128 x 128 and normalize pixel values.
+4. Divide the dataset into training and testing sets (80:20).
+5. Implement a CNN architecture containing:
+   - Two convolutional layers with 32 and 64 filters.
+   - ReLU activation after each convolutional layer.
+   - Max pooling layers to reduce image dimensions.
+   - A flatten layer.
+   - A fully connected layer with 128 neurons.
+   - An output layer according to the number of disease classes.
+6. Train the CNN using the Adam optimizer and CrossEntropyLoss.
+7. Evaluate the model using test accuracy.
+8. Plot training accuracy and loss curves.
+9. Display five test images with their actual and predicted disease labels.`,
+        explanation: "Use padding=1 on 3x3 Conv2d layers so spatial division stays exact powers of 2 (128 -> 64 -> 32)."
+      },
+      {
+        label: "Q2: Brain Tumor MRI Classification — 3-Conv + 2-FC PyTorch CNN",
+        meta: "Lab 13 Question 2 (PDF pp. 84–85)",
+        intuition: "With 3 MaxPool2d(2, 2) layers on 128x128 MRI scans, dimensions shrink 128 -> 64 -> 32 -> 16, and adding model.eval() + torch.no_grad() guarantees crisp, deterministic test metrics across tumor categories.",
+        parts: [
+          "Load Brain Tumor MRI images resized 128x128 & normalized via ToTensor()",
+          "Build 3-Conv + MaxPool2d(2,2) CNN -> Flatten(C*16*16) -> 2 hidden FC layers -> Out(num_classes)",
+          "Train >= 10 epochs with Adam & CrossEntropyLoss",
+          "Compute Accuracy, Precision, Recall, F1, curves & 5 sample MRI predictions"
+        ],
+        dryRun: [
+          "3 pools on 128x128: 128 // 2 // 2 // 2 = 16 -> Linear input = 128 * 16 * 16 (if last conv has 128 filters).",
+          "Always toggle model.train() for training loop and model.eval() + with torch.no_grad(): for validation/test."
+        ],
+        trapPair: {
+          bad: "# Missing model.eval() / torch.no_grad() wastes memory & keeps Dropout active at evaluation!",
+          good: "model.eval()\nwith torch.no_grad():\n    preds = model(imgs).argmax(dim=1)"
+        },
+        statement: `Lab 13 Exercise — Question 2: Brain Tumor MRI Classification (PDF pp. 84–85)
+Kaggle Dataset: https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset?
+A hospital wants to develop an automated system that analyzes MRI brain images and classifies them into available tumor categories.
+
+Programming Tasks:
+1. Download the Brain Tumor MRI dataset from Kaggle.
+2. Load MRI images and their class labels.
+3. Resize images to 128 x 128 and normalize them.
+4. Divide the dataset into training and testing sets.
+5. Build a CNN model using PyTorch with:
+   - Three convolutional layers.
+   - ReLU activation functions.
+   - Max pooling layers.
+   - A flatten layer.
+   - Two fully connected layers.
+   - An output layer matching the number of tumor categories.
+6. Train the model for at least 10 epochs using Adam and CrossEntropyLoss.
+7. Calculate test accuracy, precision, recall, and F1-score.
+8. Plot training and validation accuracy and loss curves.
+9. Display five MRI images with their predicted and actual categories.`,
+        explanation: "Use average='weighted' in precision_score / recall_score / f1_score for multi-class tumor evaluation."
+      },
+      {
+        label: "Q3: Smart City Garbage Classification — 70/15/15 Split & 2 CNN Comparison",
+        meta: "Lab 13 Question 3 (PDF p. 85)",
+        intuition: "Watch the 150x150 math! Odd numbers don't divide evenly forever: 150 -> 75 -> 37 after 2 pools, and 37 -> 18 after a 3rd pool! Inspecting misclassified waste images reveals visually confusing pairs (like clear glass vs clear plastic).",
+        parts: [
+          "Load Garbage images resized 150x150 & normalized; split 70/15/15 train/val/test",
+          "Design & train TWO distinct PyTorch CNN architectures (e.g. 2-Conv vs 3-Conv+Dropout)",
+          "Evaluate both with Accuracy, Precision, Recall, F1 + learning curves",
+          "Extract and plot misclassified test samples with Actual vs Predicted labels"
+        ],
+        dryRun: [
+          "150 // 2 = 75 -> 75 // 2 = 37 -> 37 // 2 = 18! (Or use nn.AdaptiveAvgPool2d((4, 4)) to make Flatten independent of odd sizes!)"
+        ],
+        trapPair: {
+          bad: "# Guessing 150 / 8 = 18.75 -> 19 breaks nn.Linear shape on 150x150 images!",
+          good: "# Integer floor division after 2 pools = 37x37 (3 pools = 18x18), or AdaptiveAvgPool2d((4,4))!"
+        },
+        statement: `Lab 13 Exercise — Question 3: Garbage Classification (PDF p. 85)
+Kaggle Dataset: https://www.kaggle.com/datasets/asdasdasasdas/garbage-classification?
+A smart city management department wants to classify waste images (plastic, paper, cardboard, glass, metal, trash).
+
+Programming Tasks:
+1. Download the Garbage Classification dataset from Kaggle.
+2. Load images and their corresponding labels.
+3. Resize all images to 150 x 150 and normalize pixel values.
+4. Divide the dataset into training, validation, and testing sets (70:15:15).
+5. Design your own CNN architecture using Convolutional layers, ReLU activations, Max pooling, Flatten, Fully connected layers, and Output layer.
+6. Train the CNN using Adam optimizer and CrossEntropyLoss.
+7. Experiment with at least two different CNN architectures and compare their performance.
+8. Evaluate both models using accuracy, precision, recall, and F1-score.
+9. Plot training and validation accuracy and loss curves for both models.
+10. Display incorrectly classified images and identify their actual and predicted labels.`,
+        explanation: "Loop through test_loader collecting indices where pred != true_label to display actual vs predicted misclassified items."
       }
     ]
   },
 
   "lab-14": {
     title: "Lab Manual 14 (DS): Unsupervised Learning — K-Means (Sklearn & From Scratch) & Agglomerative",
-    source: "AI-Lab 14 Manual DS (Course Manual)",
-    pdfPage: null,
+    source: "AL-2002 Lab Manual 14 DS (Labs 10–14 PDF pp. 59–73)",
+    pdfFile: "papers/AL2002_Labs_10_to_14_Manuals.pdf",
+    pdfPage: 70,
     questions: [
       {
-        label: "Q1: Credit Card K-Means + Elbow | Q2: Country K-Means FROM SCRATCH | Q3: E-Commerce RFM + Dendrogram",
-        meta: "Full-Length Multi-Question Final Lab (Q1–Q3)",
-        intuition: "K-Means plays a two-step dance until nobody switches teams: (1) assign every point to the nearest centroid dot, (2) move each centroid dot to the average center of its assigned points. Because it measures ruler distance, failing to StandardScale lets Income ($50,000) completely bully Child Mortality (0–150)!",
+        label: "Question 1: Credit Card Customer Segmentation — K-Means + Elbow Method",
+        meta: "Lab 14 Question 1 (PDF p. 70)",
+        intuition: "K-Means clusters customers by ruler distance — so if CREDIT_LIMIT ($10,000) isn't standardized against PURCHASES ($500), credit limits completely drown out everything else. Plotting inertia_ for K=1..10 reveals the 'elbow' bend where extra clusters stop helping!",
         parts: [
-          "Q1 (Credit Cards): Impute median -> StandardScaler -> KMeans(k=3) + Elbow k=1..10 -> cluster profiles",
-          "Q2 (Countries): Write pure NumPy K-Means FROM SCRATCH (init, distance, assign, mean update, np.allclose)",
-          "Q3 (RFM Customers): Drop null IDs & cancelled 'C' invoices -> compute Recency/Frequency/Monetary -> Agglomerative + Dendrogram"
+          "Load CC GENERAL.csv; select BALANCE, PURCHASES, CASH_ADVANCE, CREDIT_LIMIT, PAYMENTS; fill missing median",
+          "Apply StandardScaler -> KMeans(n_clusters=3, random_state=42)",
+          "Attach Cluster column, print counts & scatter plot PURCHASES (X) vs BALANCE (Y)",
+          "Run Elbow Method for K=1..10 (inertia_), re-fit optimal K & interpret groupby('Cluster').mean()"
         ],
         dryRun: [
-          "Broadcast Euclidean distance in NumPy: np.linalg.norm(X[:, None, :] - centroids[None, :, :], axis=2) -> shape (n_samples, K)!",
+          "Typical clusters: (1) Big Spenders (high purchases & payments), (2) Cash-Advance Revolvers (high cash advance & balance), (3) Low-Activity Holders."
+        ],
+        trapPair: {
+          bad: "# Running KMeans without StandardScaler lets large-dollar columns dominate Euclidean distance!",
+          good: "X_scaled = StandardScaler().fit_transform(X)\nkm = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X_scaled)"
+        },
+        statement: `Lab 14 Exercise — Question 1: Credit Card Customer Segmentation (PDF p. 70)
+A bank wants to divide its credit card customers into different groups based on their financial activities.
+Dataset: https://www.kaggle.com/datasets/arjunbhasin2013/ccdata?
+
+Tasks:
+1. Load the dataset using Pandas.
+2. Display the first five records and dataset information.
+3. Handle missing values.
+4. Select the following features: BALANCE, PURCHASES, CASH_ADVANCE, CREDIT_LIMIT, PAYMENTS.
+5. Apply feature scaling using StandardScaler.
+6. Apply K-Means clustering with K=3.
+7. Assign cluster labels to each customer.
+8. Display the number of customers in each cluster.
+9. Visualize the clusters using a scatter plot with PURCHASES on the X-axis and BALANCE on the Y-axis.
+10. Apply the Elbow Method for K values from 1 to 10.
+11. Identify the suitable number of clusters and perform K-Means again.
+12. Calculate the average financial activities of customers in each cluster using groupby().
+13. Explain the financial behavior of each identified customer group.`,
+        explanation: "Use n_init=10 explicitly on sklearn KMeans and always inspect groupby('Cluster').mean() on ORIGINAL unscaled dollar columns for human interpretation!"
+      },
+      {
+        label: "Question 2: Country Development Clustering — K-Means FROM SCRATCH (Pure NumPy)",
+        meta: "Lab 14 Question 2 (PDF p. 71)",
+        intuition: "Writing K-Means from scratch is a clean 4-line loop: pick K random country rows as starting centroids -> measure Euclidean distance from every country to all K centroids -> assign nearest cluster -> average each cluster's countries until centroids freeze!",
+        parts: [
+          "Load Country-data.csv; select gdpp, child_mort, income, inflation, life_expec; scale with StandardScaler",
+          "Initialize K=3 random centroids from X_scaled without sklearn.cluster.KMeans",
+          "Iterate <= 100 steps: compute Euclidean distances, argmin cluster assignment, update mean centroids",
+          "Stop early on np.allclose(new_centroids, centroids); plot GDP vs Life Expectancy & profile clusters"
+        ],
+        dryRun: [
+          "Distance shape trick: np.linalg.norm(X[:, None, :] - centroids[None, :, :], axis=2) computes all (N, K) distances in one vectorized line!",
           "Empty cluster guard: if np.any(labels == j): X[labels == j].mean(axis=0) else: centroids[j]."
         ],
         trapPair: {
-          bad: "# Clustering unscaled dollars + mortality rates:\nkm = KMeans(n_clusters=3).fit(df)  # Income dominates 1000:1!",
-          good: "# Always StandardScaler BEFORE distance-based clustering:\nX_scaled = StandardScaler().fit_transform(X)"
+          bad: "# Dividing mean of an empty cluster produces NaNs and poisons every future step!",
+          good: "# Check cluster occupancy before updating centroid j:\nnew_c = np.array([X[labels == j].mean(axis=0) if np.any(labels == j) else centroids[j] for j in range(K)])"
         },
-        statement: `Q1 (CC GENERAL.csv): Select BALANCE, PURCHASES, CASH_ADVANCE, CREDIT_LIMIT, PAYMENTS; fillna(median); StandardScaler; KMeans(n_clusters=3); Elbow method k=1..10 plotting inertia_; scatter plot + groupby('Cluster').mean().
-Q2 (Country-data.csv): Select gdpp, child_mort, income, inflation, life_expec; StandardScaler; write K-Means (K=3, max_iters=100) FROM SCRATCH (random centroid init, Euclidean distance, nearest-centroid assignment, mean centroid update, np.allclose convergence check); print centroids, cluster counts, and GDP vs Life Expectancy scatter.
-Q3 (E-Commerce RFM): Drop null CustomerID, drop cancelled ('C' invoices) & Quantity<=0 / UnitPrice<=0, compute Monetary/Frequency/Recency per CustomerID, scale, compare AgglomerativeClustering (single, complete, average), and plot SciPy dendrogram on 500 sampled customers.`,
-        explanation: "Use StandardScaler before ANY Euclidean clustering (K-Means or Agglomerative) and guard against empty clusters when coding K-Means from scratch."
+        statement: `Lab 14 Exercise — Question 2: Country Clustering From Scratch (PDF p. 71)
+An international development organization wants to group countries according to their economic and social conditions.
+Dataset: https://www.kaggle.com/datasets/rohan0301/unsupervised-learning-on-country-data?
+
+Tasks:
+1. Load the dataset using Pandas.
+2. Display the dataset information and check for missing values.
+3. Select numerical features: GDP per capita (gdpp), Child Mortality (child_mort), Income (income), Inflation (inflation), Life Expectancy (life_expec).
+4. Normalize all selected features.
+5. Implement K-Means clustering from scratch without using Scikit-learn's KMeans.
+6. Initialize K=3 centroids randomly.
+7. Calculate the Euclidean distance between every country and each centroid.
+8. Assign each country to its nearest centroid.
+9. Recalculate centroids by taking the mean of all data points assigned to each cluster.
+10. Repeat the assignment and centroid calculation process until the centroids stop changing or 100 iterations are completed.
+11. Display the final centroids and the number of countries in each cluster.
+12. Visualize the clusters using GDP per capita and Life Expectancy.
+13. Analyze the characteristics of the countries belonging to each cluster.
+Expected Output: Complete K-Means implementation, final centroids, country clusters, and visualization.`,
+        explanation: "Pair np.random.seed(42) with np.random.choice(len(X), K, replace=False) for clean reproducible centroid initialization."
+      },
+      {
+        label: "Question 3: E-Commerce Customer Segmentation — RFM + Hierarchical + Dendrogram",
+        meta: "Lab 14 Question 3 (PDF pp. 72–73)",
+        intuition: "Before clustering shoppers, build RFM metrics per customer: Recency (days since last purchase — lower is fresher!), Frequency (how often they buy), and Monetary (total spend). Then test Single vs Complete vs Average linkage on scaled RFM and inspect the SciPy dendrogram tree!",
+        parts: [
+          "Drop null CustomerID, drop cancelled 'C' InvoiceNo & invalid Quantity<=0 / UnitPrice<=0",
+          "Compute TotalAmount = Quantity * UnitPrice -> group by CustomerID for Recency, Frequency, Monetary",
+          "Apply StandardScaler; run AgglomerativeClustering(n_clusters=3) for single, complete, and average linkage",
+          "Plot Frequency vs Monetary scatter, draw SciPy dendrogram on 500 sampled customers & profile RFM clusters"
+        ],
+        dryRun: [
+          "Single linkage suffers from 'chaining' (one giant cluster + 2 tiny outlier clusters); Complete/Average usually yield cleaner balanced customer segments!"
+        ],
+        trapPair: {
+          bad: "# Keeping cancelled ('C') invoices leaves negative TotalAmount totals that corrupt Monetary spend!",
+          good: "# Filter out null IDs, cancelled invoices & non-positive rows BEFORE computing RFM:\ndf = df.dropna(subset=['CustomerID'])\ndf = df[(~df['InvoiceNo'].astype(str).str.startswith('C')) & (df['Quantity'] > 0) & (df['UnitPrice'] > 0)]"
+        },
+        statement: `Lab 14 Exercise — Question 3: E-Commerce Customer Segmentation (PDF pp. 72–73)
+An e-commerce company wants to identify different types of customers based on their purchasing behavior.
+Dataset: https://www.kaggle.com/datasets/carrie1/ecommerce-data?
+
+Tasks:
+1. Load the dataset using Pandas.
+2. Display the first five records and dataset information.
+3. Remove records with missing CustomerID.
+4. Remove cancelled transactions and records with invalid quantities or prices.
+5. Create a new column TotalAmount by multiplying Quantity by UnitPrice.
+6. Group the data by CustomerID and calculate: Total spending (Monetary), Number of purchases (Frequency), Number of days since the last purchase (Recency).
+7. Apply StandardScaler to normalize these three features.
+8. Apply Agglomerative Clustering with K=3 using the Single Linkage method.
+9. Assign cluster labels to all customers.
+10. Visualize the clusters using a scatter plot with Frequency on the X-axis and Monetary on the Y-axis.
+11. Repeat clustering using: Single linkage, Complete linkage, Average linkage.
+12. Generate a dendrogram using Scipy. Use a sample of 500 customers for dendrogram visualization.
+13. Identify an appropriate number of clusters from the dendrogram.
+14. Compare the results of all three linkage methods.
+15. Calculate the average Recency, Frequency, and Monetary values for each cluster.
+16. Explain the purchasing behavior of customers in each cluster.`,
+        explanation: "Use scipy.cluster.hierarchy.linkage + dendrogram on up to 500 sampled customers so the tree plot renders quickly and legibly."
       }
     ]
   }

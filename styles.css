@@ -330,26 +330,30 @@ body.light-mode .tabs { background: rgba(20, 20, 30, 0.04); }
 .tab-btn:hover { color: var(--text); }
 .tab-btn.active { background: var(--grad); color: #fff; box-shadow: var(--shadow-ember); }
 
-/* analogy & callouts (soft rounded cards, zero heavy vertical bars) */
+/* analogy & callouts (clean uniform rounded cards, zero vertical side bars) */
 .analogy-box {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(255, 255, 255, 0.015));
-  border: 1px solid rgba(167, 139, 250, 0.28);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: 16px;
   padding: 16px 18px;
 }
 .analogy-box.known {
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(255, 255, 255, 0.015));
-  border-color: rgba(52, 211, 153, 0.28);
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+}
+.analogy-box.new {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
 }
 .analogy-box.trap-bad {
-  background: linear-gradient(135deg, rgba(244, 63, 94, 0.08), rgba(255, 255, 255, 0.015));
-  border-color: rgba(251, 113, 133, 0.3);
+  background: rgba(244, 63, 94, 0.06);
+  border-color: rgba(251, 113, 133, 0.25);
 }
 .analogy-box.trap-good {
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(255, 255, 255, 0.015));
-  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.06);
+  border-color: rgba(52, 211, 153, 0.25);
 }
-.analogy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.analogy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 16px; }
 .analogy-label {
   display: inline-block;
   font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
@@ -357,6 +361,11 @@ body.light-mode .tabs { background: rgba(20, 20, 30, 0.04); }
   padding: 3px 9px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
 }
+body.light-mode .analogy-label { background: rgba(20, 20, 30, 0.05); }
+.analogy-box.known .analogy-label { color: #34d399; border-color: rgba(52, 211, 153, 0.3); background: rgba(52, 211, 153, 0.08); }
+body.light-mode .analogy-box.known .analogy-label { color: #059669; }
+.analogy-box.new .analogy-label { color: var(--myth-400); border-color: rgba(167, 139, 250, 0.3); background: rgba(139, 92, 246, 0.08); }
+body.light-mode .analogy-box.new .analogy-label { color: #7c3aed; }
 
 /* tables */
 .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }

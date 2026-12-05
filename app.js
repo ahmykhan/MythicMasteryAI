@@ -1577,7 +1577,8 @@ AL-2002 CONTEXT:
       };
       return;
     }
-    const pdfHref = paper.pdfPage ? `papers/AL2002_Manuals_Quizzes_Mid.pdf#page=${paper.pdfPage}` : null;
+    const pdfFile = paper.pdfFile || "papers/AL2002_Manuals_Quizzes_Mid.pdf";
+    const pdfHref = paper.pdfPage ? `${pdfFile}#page=${paper.pdfPage}` : pdfFile;
     const hasMultiPart = paper.questions.some((q) => Array.isArray(q.parts) && q.parts.length >= 3);
     container.innerHTML = `
       <div class="card">
@@ -1590,12 +1591,10 @@ AL-2002 CONTEXT:
             </div>
             <h3 style="margin:0;">${esc(paper.title)}</h3>
           </div>
-          ${pdfHref ? `
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a class="btn primary" href="${pdfHref}" target="_blank" rel="noopener">Open Original PDF (Page ${paper.pdfPage})</a>
-              <a class="btn" href="papers/AL2002_Manuals_Quizzes_Mid.pdf" download>Download Full PDF</a>
-            </div>
-          ` : ""}
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn primary" href="${pdfHref}" target="_blank" rel="noopener">${paper.pdfPage ? `Open Original PDF (Page ${paper.pdfPage})` : "Open Original PDF"}</a>
+            <a class="btn" href="${pdfFile}" download>Download Full PDF</a>
+          </div>
         </div>
       </div>
 
@@ -1605,7 +1604,7 @@ AL-2002 CONTEXT:
             <h3 style="margin:0;">${esc(q.label)}</h3>
             ${q.meta ? `<span class="badge">${esc(q.meta)}</span>` : ""}
           </div>
-          ${renderPaperQuestionGuide(q, false)}
+          ${renderPaperQuestionGuide(q, true)}
         </div>
       `).join("")}
 
@@ -1957,6 +1956,7 @@ pd.DataFrame({
     const initialCode = state.codeDrafts[draftKey] ?? ex.starter;
     const synth = getSyntheticHelper(ex.id);
     const paper = isLab && window.LAB_PAPERS && window.LAB_PAPERS[moduleId];
+    const paperPdfFile = paper && (paper.pdfFile || "papers/AL2002_Manuals_Quizzes_Mid.pdf");
     const isFullLength = isFullLengthExercise(ex);
 
     container.innerHTML = `
@@ -1974,7 +1974,7 @@ pd.DataFrame({
             ${isFullLength ? `<span class="badge teal">Full-Length Multi-Part Question</span>` : ""}
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            ${paper && paper.pdfPage ? `<a class="btn" href="papers/AL2002_Manuals_Quizzes_Mid.pdf#page=${paper.pdfPage}" target="_blank" rel="noopener">Open PDF (p.${paper.pdfPage})</a>` : ""}
+            ${paper && paper.pdfPage ? `<a class="btn" href="${paperPdfFile}#page=${paper.pdfPage}" target="_blank" rel="noopener">Open PDF (p.${paper.pdfPage})</a>` : ""}
             <label style="font-size:12.5px; color:var(--text-muted); cursor:pointer;">
               <input type="checkbox" id="examModeToggle" /> Exam Mode (Hide Blueprint Hints)
             </label>
