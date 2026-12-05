@@ -430,10 +430,12 @@
 
   async function checkRunner() {
     const pill = document.getElementById("runnerStatus");
+    if (!pill) return;
     if (window.location.protocol === "file:") {
       runnerInfo = { online: false, packages: {} };
       pill.className = "runner-pill offline";
-      pill.innerHTML = "Offline Drill Mode (run <strong>start-app.bat</strong> for live Python)";
+      pill.textContent = "• STATIC";
+      pill.title = "Opened as local file — run start-app.bat or server.py for live Python execution.";
       return;
     }
     try {
@@ -446,50 +448,114 @@
         .map(([name]) => name)
         .join(", ");
       pill.className = "runner-pill online";
-      pill.textContent = `Python ${data.python} Ready (${activePkgs})`;
+      pill.textContent = "• LOCAL";
+      pill.title = `Python ${data.python} Ready (${activePkgs})`;
     } catch (e) {
       runnerInfo = { online: false, packages: {} };
       pill.className = "runner-pill offline";
-      pill.innerHTML = "Static Mode (run <strong>start-app.bat</strong> for live Python)";
+      pill.textContent = "• STATIC";
+      pill.title = "Static mode — run start-app.bat or server.py for live Python execution.";
     }
   }
 
+  function updateBreadcrumb() {
+    const bc = document.getElementById("studioBreadcrumb");
+    if (!bc) return;
+    let trail = ["AI Lab", "Studio"];
+    if (currentView.type === "home") {
+      trail = ["AI Lab", "Workspace", "Home & Daily Plan"];
+    } else if (currentView.type === "bridge") {
+      const m = findModuleById("bridge", currentView.id) || (window.BRIDGE_LESSONS || [])[0];
+      const idx = Math.max(0, (window.BRIDGE_LESSONS || []).findIndex((x) => x.id === (m && m.id)));
+      trail = ["AI Lab", "Python Bridge", `Lesson ${String(idx + 1).padStart(2, "0")}`];
+    } else if (currentView.type === "lab") {
+      const m = findModuleById("lab", currentView.id) || (window.LAB_MODULES || [])[0];
+      const track = /^(mid-exam|quiz-)/.test(m.id)
+        ? "Mid & Quizzes"
+        : /^lab-1[0-4]/.test(m.id)
+          ? "ML & Deep Learning"
+          : "Core Labs";
+      const shortTag = (m.badge || m.id).split("•")[0].trim();
+      trail = ["AI Lab", track, shortTag];
+    } else if (currentView.type === "custom") {
+      const m = findModuleById("custom", currentView.id);
+      trail = ["AI Lab", "My Pasted Labs", (m && m.title) || "Custom Lab"];
+    } else if (currentView.type === "tutor") {
+      trail = ["AI Lab", "Tools", "AI Mentor"];
+    } else if (currentView.type === "paste-lab") {
+      trail = ["AI Lab", "Tools", "Paste Any Lab"];
+    } else if (currentView.type === "exam-sim") {
+      trail = ["AI Lab", "Tools", "Exam Simulator"];
+    } else if (currentView.type === "cheatsheet") {
+      trail = ["AI Lab", "Tools", "Survival Cheat Sheet"];
+    }
+    bc.innerHTML = trail
+      .map((seg, i) => (i === trail.length - 1 ? `<strong>${esc(seg)}</strong>` : `<span>${esc(seg)}</span>`))
+      .join('<span class="bc-sep">&rsaquo;</span>');
+  }
+
+  function setAccordionState(accEl, open) {
+    if (!accEl) return;
+    accEl.classList.toggle("open", !!open);
+    const btn = accEl.querySelector(".acc-trigger");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
   function renderNav() {
+    const bridgeCountEl = document.getElementById("bridgeCount");
+    if (bridgeCountEl) bridgeCountEl.textContent = String((window.BRIDGE_LESSONS || []).length).padStart(2, "0");
+    const labsCountEl = document.getElementById("labsCount");
+    if (labsCountEl) labsCountEl.textContent = String((window.LAB_MODULES || []).length).padStart(2, "0");
+
     const bridgeNav = document.getElementById("bridgeNav");
     bridgeNav.innerHTML = window.BRIDGE_LESSONS.map((m, idx) => {
-      const active = currentView.type === "bridge" && currentView.id === m.id ? "active" : "";
+      const active = currentView.type === "bridge" && currentView.id === m.id;
       const parts = countModuleParts(m.id);
+      const num = String(idx + 1).padStart(2, "0");
       return `
-        <button class="nav-item ${active}" data-nav="bridge:${m.id}">
-          <span class="nav-item-text">${idx + 1}. ${esc(m.title)}</span>
-          <span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>
+        <button class="nav-item ${active ? "active" : ""}" data-nav="bridge:${m.id}">
+          <span class="nav-item-text"><span class="nav-num">${num}</span>${esc(m.title)}</span>
+          ${active ? '<span class="nav-active-dot" aria-hidden="true"></span>' : `<span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>`}
         </button>
       `;
     }).join("");
 
     const labsNav = document.getElementById("labsNav");
     const labGroups = [
-      { title: "Labs 1–8.1 • Python, Search, HC, GA, Prep", test: (id) => /^lab-[1-8]/.test(id) },
-      { title: "Mid Exam & Fall 2026 Quizzes", test: (id) => /^(mid-exam|quiz-)/.test(id) },
-      { title: "Labs 10–14 • ML, XAI, CNN & Clustering", test: (id) => /^lab-1[0-4]/.test(id) }
+      { title: "Core Labs (1–8.1)", test: (id) => /^lab-[1-8]/.test(id) },
+      { title: "Mid Exam & Quizzes 1–3", test: (id) => /^(mid-exam|quiz-)/.test(id) },
+      { title: "ML, XAI, CNN & Clustering (10–14)", test: (id) => /^lab-1[0-4]/.test(id) }
     ];
+    let labSerial = 0;
     labsNav.innerHTML = labGroups.map((grp) => {
       const items = window.LAB_MODULES.filter((m) => grp.test(m.id));
       if (!items.length) return "";
       return `
         <div class="nav-sub-label">${esc(grp.title)}</div>
         ${items.map((m) => {
-          const active = currentView.type === "lab" && currentView.id === m.id ? "active" : "";
+          labSerial++;
+          const active = currentView.type === "lab" && currentView.id === m.id;
           const parts = countModuleParts(m.id);
+          const num = String(labSerial).padStart(2, "0");
+          const shortBadge = m.badge.split("•")[0].trim();
+          const cleanTitle = m.title.includes(shortBadge) ? m.title : `${shortBadge}: ${m.title}`;
           return `
-            <button class="nav-item ${active}" data-nav="lab:${m.id}">
-              <span class="nav-item-text">${esc(m.badge.split("•")[0].trim())}: ${esc(m.title)}</span>
-              <span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>
+            <button class="nav-item ${active ? "active" : ""}" data-nav="lab:${m.id}">
+              <span class="nav-item-text"><span class="nav-num">${num}</span>${esc(cleanTitle)}</span>
+              ${active ? '<span class="nav-active-dot" aria-hidden="true"></span>' : `<span class="nav-check ${parts === 3 ? "done" : ""}">${parts}/3</span>`}
             </button>
           `;
         }).join("")}
       `;
     }).join("");
+
+    const accBridge = document.getElementById("accBridge");
+    const accLabs = document.getElementById("accLabs");
+    if (currentView.type === "bridge") {
+      setAccordionState(accBridge, true);
+    } else if (currentView.type === "lab") {
+      setAccordionState(accLabs, true);
+    }
 
     const customGroup = document.getElementById("customLabsGroup");
     const customNav = document.getElementById("customLabsNav");
@@ -528,7 +594,10 @@
   }
 
   function closeMobileMenu() {
-    document.getElementById("sidebar").classList.remove("open");
+    const sb = document.getElementById("sidebar");
+    const scrim = document.getElementById("sidebarScrim");
+    if (sb) sb.classList.remove("open");
+    if (scrim) scrim.classList.remove("open");
   }
 
   function missingPackagesFor(code) {
@@ -554,12 +623,43 @@ If TensorFlow fails on Python 3.13, use Python 3.11/3.12 (see the Setup card in 
     `;
   }
 
-  function renderCodeBlock(code) {
+  function highlightPython(code) {
+    const tokenRe = /(#[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|True|False|None|with|try|except|break|continue|pass|lambda|yield|range|len|print)\b|\b\d+(?:\.\d+)?\b)/g;
+    let out = "";
+    let last = 0;
+    let m;
+    while ((m = tokenRe.exec(code)) !== null) {
+      if (m.index > last) out += esc(code.slice(last, m.index));
+      const tok = m[0];
+      if (tok[0] === "#") out += `<span class="py-cmt">${esc(tok)}</span>`;
+      else if (tok[0] === '"' || tok[0] === "'") out += `<span class="py-str">${esc(tok)}</span>`;
+      else if (/^\d/.test(tok)) out += `<span class="py-num">${esc(tok)}</span>`;
+      else out += `<span class="py-kw">${esc(tok)}</span>`;
+      last = tokenRe.lastIndex;
+    }
+    if (last < code.length) out += esc(code.slice(last));
+    return out;
+  }
+
+  function renderCodeBlock(code, filename) {
     const id = "cb_" + Math.random().toString(36).slice(2, 9);
+    const clean = String(code || "").replace(/\s+$/, "");
+    const linesCount = clean ? clean.split("\n").length : 1;
+    const gutter = Array.from({ length: linesCount }, (_, i) => i + 1).join("\n");
+    const label = filename || "example.py";
     return `
       <div class="code-block-wrap">
-        <button class="copy-btn" data-copy-target="${id}">Copy</button>
-        <pre class="code-block" id="${id}">${esc(code)}</pre>
+        <div class="code-win-head">
+          <span class="code-win-file">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+            ${esc(label)}
+          </span>
+          <button class="copy-btn" data-copy-target="${id}">Copy</button>
+        </div>
+        <div class="code-win-body">
+          <div class="code-lines-gutter" aria-hidden="true">${gutter}</div>
+          <pre class="code-block" id="${id}">${highlightPython(clean)}</pre>
+        </div>
       </div>
     `;
   }
@@ -1324,8 +1424,19 @@ AL-2002 CONTEXT:
     const i = arr.findIndex((m) => m.id === id);
     if (i < 0) return "";
     return `
-      <button class="btn ghost" data-module-step="${type}:-1" ${i <= 0 ? "disabled" : ""}>← Prev</button>
-      <button class="btn ghost" data-module-step="${type}:1" ${i >= arr.length - 1 ? "disabled" : ""}>Next →</button>
+      <div class="subnav-step-group">
+        <button class="subnav-pill" data-module-step="${type}:-1" ${i <= 0 ? "disabled" : ""}>&lsaquo; Previous</button>
+        <button class="subnav-pill" data-module-step="${type}:1" ${i >= arr.length - 1 ? "disabled" : ""}>Next &rsaquo;</button>
+      </div>
+    `;
+  }
+
+  function studioSubnav(type, id) {
+    return `
+      <div class="studio-subnav">
+        <button class="subnav-back" data-go-home="1" type="button">&larr; All lessons</button>
+        ${moduleStepButtons(type, id)}
+      </div>
     `;
   }
 
@@ -1336,27 +1447,83 @@ AL-2002 CONTEXT:
       state.viewedLearn[mod.id] = true;
       saveState();
     }
+    const partsDone = countModuleParts(mod.id);
+    const shortBadge = (mod.badge || "Bridge").split("•")[0].trim();
+
     ws.innerHTML = `
-      <div class="module-header">
-        <div class="badge-row">
-          <span class="badge">${esc(mod.badge)}</span>
-          <span class="badge teal">~${mod.estimatedMins} min</span>
-        </div>
-        <h1 class="module-title">${esc(mod.title)}</h1>
-        <p class="module-sub">${esc(mod.subtitle)}</p>
-        <div class="btn-row" style="margin-top:10px;">
-          <button class="btn" data-ask-ai="1">Ask AI about this</button>
-          ${moduleStepButtons("bridge", mod.id)}
+      ${studioSubnav("bridge", mod.id)}
+      <div class="module-hero-card">
+        <div class="module-hero-art" aria-hidden="true"></div>
+        <div class="module-hero-content">
+          <div class="hero-eyebrow-row">
+            <span class="hero-lab-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/></svg>
+              ${esc(shortBadge)}
+            </span>
+            <span class="hero-track-tag">AL-2002 / PYTHON BRIDGE</span>
+          </div>
+          <h1 class="module-title">${esc(mod.title)}</h1>
+          <p class="module-sub">${esc(mod.subtitle)}</p>
+          <div class="module-hero-meta">
+            <span class="hero-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              ${mod.estimatedMins} min
+            </span>
+            <span class="hero-meta-item">Beginner</span>
+            <button class="mentor-pill-btn" data-ask-ai="1" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+              Ask Mentor
+            </button>
+          </div>
         </div>
       </div>
+
       <div class="tabs">
-        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">1. Learn from Basics</button>
-        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">2. Quick Quiz</button>
-        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">3. Fill-in-the-Blank</button>
-        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">4. Mini Coding Task</button>
+        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z"/></svg>
+          Learn from basics
+        </button>
+        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Quick quiz
+        </button>
+        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
+          Fill in the blank
+        </button>
+        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+          Write code
+        </button>
       </div>
+
+      <div class="resource-strip">
+        <div class="resource-pills">
+          <button class="resource-pill" type="button" data-tab="code">
+            <span class="resource-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 9-4 3 4 3M16 9l4 3-4 3"/></svg>
+            </span>
+            <span class="resource-copy"><strong>Mini coding warmup</strong><span>Python editor</span></span>
+          </button>
+          <button class="resource-pill" type="button" data-ask-ai="1">
+            <span class="resource-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+            </span>
+            <span class="resource-copy"><strong>Bridge explanation</strong><span>C++ to Python AI</span></span>
+          </button>
+        </div>
+        <div class="activity-count">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg>
+          ${partsDone} of 3 checkpoints complete
+        </div>
+      </div>
+
       <div id="tabBody"></div>
     `;
+
+    ws.querySelectorAll("[data-go-home]").forEach((b) => {
+      b.onclick = () => goView({ type: "home" });
+    });
 
     ws.querySelectorAll("[data-tab]").forEach((b) => {
       b.onclick = () => {
@@ -1379,11 +1546,17 @@ AL-2002 CONTEXT:
             <div>${formatInline(mod.analogy.newIdea)}</div>
           </div>
         </div>
-        ${mod.sections.map((s) => `
+        ${mod.sections.map((s, idx) => `
           <div class="card">
-            <h3>${esc(s.heading)}</h3>
+            <div class="step-card-head">
+              <span class="step-num-badge">${String(idx + 1).padStart(2, "0")}</span>
+              <div>
+                <div class="step-eyebrow">${idx === 0 ? "START HERE" : "CORE PATTERN"}</div>
+                <h3>${esc(s.heading)}</h3>
+              </div>
+            </div>
             ${s.bullets ? `<ol class="concept-list">${s.bullets.map((b, bi) => `<li class="concept-item"><span class="concept-num">${bi + 1}</span><div>${formatInline(b)}</div></li>`).join("")}</ol>` : ""}
-            ${s.code ? renderCodeBlock(s.code) : ""}
+            ${s.code ? renderCodeBlock(s.code, `${mod.id.replace(/-/g, "_")}_part${idx + 1}.py`) : ""}
           </div>
         `).join("")}
         <div class="btn-row">
@@ -1405,7 +1578,7 @@ AL-2002 CONTEXT:
     }
   }
 
-  /* ==================== LABS 10-14 VIEW ==================== */
+  /* ==================== LABS 1-14, QUIZZES & MID VIEW ==================== */
   function renderLabModule(mod) {
     const ws = document.getElementById("workspace");
     const tab = currentView.tab || "learn";
@@ -1419,29 +1592,112 @@ AL-2002 CONTEXT:
       return `<span class="badge prereq" data-jump-bridge="${pid}" title="Jump to prerequisite">${esc(b.badge.split("•")[1].trim())}: ${esc(b.title.split("(")[0].trim())}</span>`;
     }).join("");
 
+    const paperInfo = window.LAB_PAPERS && window.LAB_PAPERS[mod.id];
+    const pdfFile = (paperInfo && paperInfo.pdfFile) || "papers/AL2002_Manuals_Quizzes_Mid.pdf";
+    const pdfHref = paperInfo && paperInfo.pdfPage ? `${pdfFile}#page=${paperInfo.pdfPage}` : pdfFile;
+    const pdfFileName = pdfFile.split("/").pop();
+    const partsDone = countModuleParts(mod.id);
+    const shortBadge = (mod.badge || mod.id).split("•")[0].trim();
+    const trackLabel = /^(mid-exam|quiz-)/.test(mod.id)
+      ? "AL-2002 / FALL EXAMS & QUIZZES"
+      : /^lab-1[0-4]/.test(mod.id)
+        ? "AL-2002 / ML & DEEP LEARNING"
+        : "AL-2002 / CORE LABS";
+    const exCount = Array.isArray(mod.exercises) ? mod.exercises.length : 0;
+    const estMins = Math.max(20, exCount * 15);
+    const difficultyLabel = /^(mid-exam|quiz-)/.test(mod.id) ? "Exam Level" : /^lab-1[0-4]/.test(mod.id) ? "Intermediate" : "Core Track";
+
     ws.innerHTML = `
-      <div class="module-header">
-        <div class="badge-row">
-          <span class="badge">${esc(mod.badge)}</span>
-          ${mod.sourceFile ? `<span class="badge teal">${esc(mod.sourceFile)}</span>` : ""}
-          ${prereqBadges}
-        </div>
-        <h1 class="module-title">${esc(mod.title)}</h1>
-        <p class="module-sub">${esc(mod.subtitle)}</p>
-        <div class="btn-row" style="margin-top:10px;">
-          <button class="btn" data-ask-ai="1">Ask AI about this</button>
-          ${moduleStepButtons("lab", mod.id)}
+      ${studioSubnav("lab", mod.id)}
+      <div class="module-hero-card">
+        <div class="module-hero-art" aria-hidden="true"></div>
+        <div class="module-hero-content">
+          <div class="hero-eyebrow-row">
+            <span class="hero-lab-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v5l-5.2 8.7A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-3.3L14 8V3"/></svg>
+              ${esc(shortBadge)}
+            </span>
+            <span class="hero-track-tag">${trackLabel}</span>
+            ${mod.sourceFile ? `<span class="badge teal">${esc(mod.sourceFile)}</span>` : ""}
+          </div>
+          <h1 class="module-title">${esc(mod.title)}</h1>
+          <p class="module-sub">${esc(mod.subtitle)}</p>
+          ${prereqBadges ? `<div class="badge-row" style="margin-top:12px; margin-bottom:0;">${prereqBadges}</div>` : ""}
+          <div class="module-hero-meta">
+            <span class="hero-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              ${estMins} min
+            </span>
+            <span class="hero-meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20v-4M10 20v-8M15 20v-12M20 20V4"/></svg>
+              ${difficultyLabel}
+            </span>
+            <button class="mentor-pill-btn" data-ask-ai="1" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+              Ask Mentor
+            </button>
+          </div>
         </div>
       </div>
+
       <div class="tabs">
-        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">1. Learn from Basics</button>
-        <button class="tab-btn ${tab === "paper" ? "active" : ""}" data-tab="paper">2. Question Paper &amp; Guide</button>
-        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">3. Exam Concept Quiz</button>
-        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">4. Fill-in-the-Blank Drill</button>
-        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">5. Write Full Code</button>
+        <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z"/></svg>
+          Learn from basics
+        </button>
+        <button class="tab-btn ${tab === "paper" ? "active" : ""}" data-tab="paper">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          Question paper &amp; guide
+        </button>
+        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Concept quiz
+        </button>
+        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
+          Fill in the blank
+        </button>
+        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>
+          Write code
+        </button>
       </div>
+
+      <div class="resource-strip">
+        <div class="resource-pills">
+          ${paperInfo ? `
+            <a class="resource-pill" href="${pdfHref}" data-pdf-title="${esc(paperInfo.title)}" target="_blank" rel="noopener">
+              <span class="resource-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+              </span>
+              <span class="resource-copy"><strong>${esc(shortBadge)} handout</strong><span>PDF document &middot; p.${paperInfo.pdfPage}</span></span>
+            </a>
+            <a class="resource-pill" href="${pdfFile}" download="${esc(pdfFileName)}" data-pdf-download="1">
+              <span class="resource-ico">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+              </span>
+              <span class="resource-copy"><strong>Download manual</strong><span>${esc(pdfFileName)}</span></span>
+            </a>
+          ` : ""}
+          <button class="resource-pill" type="button" data-tab="code">
+            <span class="resource-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
+            <span class="resource-copy"><strong>Practice code</strong><span>${exCount} exercise${exCount === 1 ? "" : "s"} &middot; Python runner</span></span>
+          </button>
+        </div>
+        <div class="activity-count">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"/></svg>
+          ${partsDone} of 3 checkpoints complete
+        </div>
+      </div>
+
       <div id="tabBody"></div>
     `;
+
+    ws.querySelectorAll("[data-go-home]").forEach((b) => {
+      b.onclick = () => goView({ type: "home" });
+    });
 
     ws.querySelectorAll("[data-jump-bridge]").forEach((el) => {
       el.onclick = () => {
@@ -1463,32 +1719,40 @@ AL-2002 CONTEXT:
     if (tab === "learn") {
       let html = "";
       const concepts = Array.isArray(mod.concepts) ? mod.concepts : [];
-      const paperInfo = window.LAB_PAPERS && window.LAB_PAPERS[mod.id];
       const firstIntuition = paperInfo && paperInfo.questions && paperInfo.questions[0] && paperInfo.questions[0].intuition;
       if (firstIntuition) {
         html += `
           <div class="guide-block guide-analogy" style="margin-bottom:16px;">
             <span class="guide-pill">Intuition First · Think of it like...</span>
-            <div style="font-size:14.5px; line-height:1.68; color:var(--text);">${esc(firstIntuition)}</div>
+            <div style="font-size:14.2px; line-height:1.68; color:var(--text);">${esc(firstIntuition)}</div>
           </div>
         `;
       }
       if (mod.playground) {
         html += `<div id="playgroundMount"></div>`;
       }
-      html += concepts.map((c) => `
-        <div class="card">
-          <h3>${esc(c.heading)}</h3>
-          ${c.bullets ? `<ol class="concept-list">${c.bullets.map((b, bi) => `<li class="concept-item"><span class="concept-num">${bi + 1}</span><div>${formatInline(b)}</div></li>`).join("")}</ol>` : ""}
-          ${c.table ? `
-            <table class="data-table">
-              <thead><tr>${c.table.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
-              <tbody>${c.table.rows.map((r) => `<tr>${r.map((cell) => `<td>${formatInline(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
-            </table>
-          ` : ""}
-          ${c.code ? renderCodeBlock(c.code) : ""}
-        </div>
-      `).join("");
+      html += concepts.map((c, cIdx) => {
+        const fileSlug = `${mod.id.replace(/[^a-z0-9]+/gi, "_")}_step${cIdx + 1}.py`;
+        return `
+          <div class="card">
+            <div class="step-card-head">
+              <span class="step-num-badge">${String(cIdx + 1).padStart(2, "0")}</span>
+              <div>
+                <div class="step-eyebrow">${cIdx === 0 ? "START HERE" : "KEY CONCEPT"}</div>
+                <h3>${esc(c.heading)}</h3>
+              </div>
+            </div>
+            ${c.bullets ? `<ol class="concept-list">${c.bullets.map((b, bi) => `<li class="concept-item"><span class="concept-num">${bi + 1}</span><div>${formatInline(b)}</div></li>`).join("")}</ol>` : ""}
+            ${c.table ? `
+              <table class="data-table">
+                <thead><tr>${c.table.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+                <tbody>${c.table.rows.map((r) => `<tr>${r.map((cell) => `<td>${formatInline(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+              </table>
+            ` : ""}
+            ${c.code ? renderCodeBlock(c.code, fileSlug) : ""}
+          </div>
+        `;
+      }).join("");
       html += `<div class="btn-row"><button class="btn primary" id="nextTabQuiz">Test Yourself: Exam Concept Quiz &rarr;</button></div>`;
       body.innerHTML = html;
       attachCopyButtons(body);
@@ -3171,6 +3435,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
 
     ws.innerHTML = `
       <div class="home-hero">
+        <div class="home-hero-art" aria-hidden="true"></div>
         <div class="home-hero-copy">
           <div class="hero-kicker">${greeting} · AL-2002</div>
           <h1 class="home-title">Small steps. Big exam energy.</h1>
@@ -3611,6 +3876,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
   }
 
   function renderWorkspace() {
+    updateBreadcrumb();
     if (currentView.type === "home") {
       renderHomeView();
     } else if (currentView.type === "bridge") {
@@ -3651,8 +3917,23 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
   };
 
   document.getElementById("menuBtn").onclick = () => {
-    document.getElementById("sidebar").classList.toggle("open");
+    const sb = document.getElementById("sidebar");
+    const scrim = document.getElementById("sidebarScrim");
+    const willOpen = !sb.classList.contains("open");
+    sb.classList.toggle("open", willOpen);
+    if (scrim) scrim.classList.toggle("open", willOpen);
   };
+
+  const scrimEl = document.getElementById("sidebarScrim");
+  if (scrimEl) scrimEl.onclick = closeMobileMenu;
+
+  document.querySelectorAll(".acc-trigger").forEach((trig) => {
+    trig.onclick = () => {
+      const sec = trig.closest(".acc-section");
+      if (!sec) return;
+      setAccordionState(sec, !sec.classList.contains("open"));
+    };
+  });
 
   document.getElementById("llmSettingsBtn").onclick = openLLMSettings;
   document.getElementById("paletteBtn").onclick = openPalette;

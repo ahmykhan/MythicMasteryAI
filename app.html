@@ -4,137 +4,216 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#06060a" />
-  <title>MythicMastery AI — Lab Studio • Zero-to-Final-Exam Trainer</title>
+  <title>MythicMastery AI — Learning Studio • AL-2002</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fb923c'/%3E%3Cstop offset='.55' stop-color='%23f43f5e'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 6c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-10z' fill='white'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=20261205f" />
+  <link rel="stylesheet" href="styles.css?v=20261205g" />
 </head>
 <body>
   <div class="app-shell">
+    <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5c.8 3.4 4.2 5.1 4.2 9.3a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.6 1.7-3.4 0 1.7.8 2.6 1.7 2.6 0-2.6-.9-4.3.8-8.5Z" fill="#fff"/></svg>
-        </div>
-        <div class="brand-text">
-          <div class="brand-title">mythic<span class="brand-grad">mastery</span></div>
-          <div class="brand-sub">AL-2002 &middot; Basic Python &rarr; Exam Code</div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button class="icon-btn" id="llmSettingsBtn" title="AI provider settings">AI &#9881;</button>
-          <button class="icon-btn" id="themeBtn" title="Toggle Light/Dark">Theme</button>
-        </div>
-      </div>
-
-      <a class="back-link" href="index.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-        Back to site
-      </a>
-
-      <button class="nav-item home-nav" data-view="home" id="navHome">
-        <span class="nav-item-text">&#127968; Home &amp; Daily Plan</span>
-        <span class="nav-check" id="navHomeBadge">START</span>
-      </button>
-
-      <div class="progress-card">
-        <div class="progress-row">
-          <span>Exam Readiness</span>
-          <span id="overallPct">0%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="overallBar"></div>
-        </div>
-        <div class="runner-pill offline" id="runnerStatus">
-          Checking local Python runner...
-        </div>
-      </div>
-
-      <div class="hud-card">
-        <div class="hud-row">
-          <span class="hud-level" id="hudLevel">Lv 1 &middot; Rookie</span>
-          <span class="hud-streak" id="hudStreak">&#128293; 0</span>
-        </div>
-        <div class="progress-track" style="margin-top:7px;">
-          <div class="progress-fill" id="xpBar"></div>
-        </div>
-        <div class="hud-row hud-sub">
-          <span id="hudXp">0 / 100 XP</span>
-          <span id="hudToday">0/3 today</span>
-        </div>
-      </div>
-
-      <div class="nav-group-label">Stage 0 &bull; C++/Basic Python Bridge</div>
-      <div class="nav-list" id="bridgeNav"></div>
-
-      <div class="nav-group-label">Labs 1&ndash;8, Mid &amp; Quizzes + 10&ndash;14</div>
-      <div class="nav-list" id="labsNav"></div>
-
-      <div class="nav-group-label">Exam Tools &amp; Custom Labs</div>
-      <div class="nav-list">
-        <button class="nav-item" id="paletteBtn">
-          <span class="nav-item-text">&#128269; Find / Jump</span>
-          <span class="nav-check">Ctrl K</span>
-        </button>
-        <button class="nav-item" data-view="tutor" id="navTutor">
-          <span class="nav-item-text">AI Tutor (Open-Ended)</span>
-          <span class="nav-check">LLM</span>
-        </button>
-        <button class="nav-item" data-view="paste-lab" id="navPaste">
-          <span class="nav-item-text">+ Paste Any Lab / EL10</span>
-          <span class="nav-check">Tool</span>
-        </button>
-        <button class="nav-item" data-view="exam-sim" id="navExam">
-          <span class="nav-item-text">Final Exam Full-Code Simulator</span>
-          <span class="nav-check">Exam</span>
-        </button>
-        <button class="nav-item" data-view="cheatsheet" id="navCheat">
-          <span class="nav-item-text">Exam Survival Cheat Sheet</span>
-          <span class="nav-check">Ref</span>
-        </button>
-        <a class="nav-item" href="papers/AL2002_Manuals_Quizzes_Mid.pdf" target="_blank" rel="noopener">
-          <span class="nav-item-text">Labs 1&ndash;8, Quizzes &amp; Mid PDF</span>
-          <span class="nav-check">PDF</span>
+      <div class="sidebar-top">
+        <a class="brand" href="index.html" aria-label="MythicMastery AI Landing Page">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5c.8 3.4 4.2 5.1 4.2 9.3a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.6 1.7-3.4 0 1.7.8 2.6 1.7 2.6 0-2.6-.9-4.3.8-8.5Z" fill="#fff"/></svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">mythic<span class="brand-grad">mastery</span></div>
+            <div class="brand-sub">LEARNING STUDIO</div>
+          </div>
         </a>
-        <a class="nav-item" href="papers/AL2002_Labs_10_to_14_Manuals.pdf" target="_blank" rel="noopener">
-          <span class="nav-item-text">Labs 10&ndash;14 Manuals PDF</span>
-          <span class="nav-check">PDF</span>
-        </a>
-        <a class="nav-item" href="https://github.com/ahmykhan/MythicMasteryAI" target="_blank" rel="noopener">
-          <span class="nav-item-text">GitHub / Contribute (PR)</span>
-          <span class="nav-check">Repo</span>
-        </a>
+
+        <button class="course-context-card" data-view="home" title="Go to Home &amp; Daily Plan">
+          <span class="course-ctx-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5.2 8.7A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-3.3L14 8V3"/></svg>
+          </span>
+          <span class="course-ctx-copy">
+            <strong>Artificial Intelligence Lab</strong>
+            <span>AL-2002</span>
+          </span>
+        </button>
       </div>
 
-      <div id="customLabsGroup" style="display:none;">
-        <div class="nav-group-label">My Pasted Labs</div>
-        <div class="nav-list" id="customLabsNav"></div>
+      <div class="sidebar-scroll">
+        <div class="nav-group-label">WORKSPACE</div>
+        <div class="nav-list">
+          <button class="nav-item home-nav" data-view="home" id="navHome">
+            <span class="nav-item-text">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              Home &amp; Daily Plan
+            </span>
+            <span class="nav-check" id="navHomeBadge">START</span>
+          </button>
+        </div>
+
+        <div class="nav-group-label">CURRICULUM</div>
+
+        <div class="acc-section" id="accBridge">
+          <button class="acc-trigger" type="button" data-acc="bridge" aria-expanded="false">
+            <span class="acc-title">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/></svg>
+              Python Bridge
+            </span>
+            <span class="acc-right">
+              <span class="acc-count" id="bridgeCount">07</span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+            </span>
+          </button>
+          <div class="acc-body">
+            <div class="nav-list nav-nested" id="bridgeNav"></div>
+          </div>
+        </div>
+
+        <div class="acc-section open" id="accLabs">
+          <button class="acc-trigger" type="button" data-acc="labs" aria-expanded="true">
+            <span class="acc-title">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5.2 8.7A2 2 0 0 0 6.5 20h11a2 2 0 0 0 1.7-3.3L14 8V3"/></svg>
+              AI Labs &amp; Exams
+            </span>
+            <span class="acc-right">
+              <span class="acc-count" id="labsCount">20</span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+            </span>
+          </button>
+          <div class="acc-body">
+            <div class="nav-list nav-nested" id="labsNav"></div>
+          </div>
+        </div>
+
+        <div class="acc-section open" id="accTools">
+          <button class="acc-trigger" type="button" data-acc="tools" aria-expanded="true">
+            <span class="acc-title">
+              <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.7 6.3 3 3L7 20H4v-3L14.7 6.3Z"/><path d="m12.5 8.5 3 3"/></svg>
+              Exam Tools &amp; PDFs
+            </span>
+            <span class="acc-right">
+              <span class="acc-count">07</span>
+              <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+            </span>
+          </button>
+          <div class="acc-body">
+            <div class="nav-list nav-nested">
+              <button class="nav-item" data-view="tutor" id="navTutor">
+                <span class="nav-item-text">AI Mentor (Open-Ended)</span>
+                <span class="nav-check">LLM</span>
+              </button>
+              <button class="nav-item" data-view="paste-lab" id="navPaste">
+                <span class="nav-item-text">+ Paste Any Lab / EL10</span>
+                <span class="nav-check">Tool</span>
+              </button>
+              <button class="nav-item" data-view="exam-sim" id="navExam">
+                <span class="nav-item-text">Final Exam Simulator</span>
+                <span class="nav-check">Exam</span>
+              </button>
+              <button class="nav-item" data-view="cheatsheet" id="navCheat">
+                <span class="nav-item-text">Survival Cheat Sheet</span>
+                <span class="nav-check">Ref</span>
+              </button>
+              <a class="nav-item" href="papers/AL2002_Manuals_Quizzes_Mid.pdf" target="_blank" rel="noopener">
+                <span class="nav-item-text">Labs 1&ndash;8, Quizzes &amp; Mid</span>
+                <span class="nav-check">PDF</span>
+              </a>
+              <a class="nav-item" href="papers/AL2002_Labs_10_to_14_Manuals.pdf" target="_blank" rel="noopener">
+                <span class="nav-item-text">Labs 10&ndash;14 Manuals</span>
+                <span class="nav-check">PDF</span>
+              </a>
+              <a class="nav-item" href="https://github.com/ahmykhan/MythicMasteryAI" target="_blank" rel="noopener">
+                <span class="nav-item-text">GitHub / Contribute</span>
+                <span class="nav-check">Repo</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="customLabsGroup" style="display:none;">
+          <div class="nav-group-label">My Pasted Labs</div>
+          <div class="nav-list" id="customLabsNav"></div>
+        </div>
       </div>
 
-      <div class="sidebar-foot">
-        <button class="icon-btn" id="helpBtn" title="Keyboard shortcuts and help">? Help</button>
-        <span class="sidebar-foot-note">Progress saves automatically</span>
+      <div class="sidebar-bottom">
+        <div class="nav-group-label" style="padding:0 2px 6px;">YOUR PROGRESS</div>
+        <div class="progress-card">
+          <div class="progress-row">
+            <span>Exam readiness</span>
+            <span id="overallPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="overallBar"></div>
+          </div>
+          <div class="hud-row hud-sub" style="margin-top:8px;">
+            <span id="hudLevel">Lv 1 &middot; Rookie</span>
+            <span id="hudXp">0 / 100 XP</span>
+          </div>
+          <div class="progress-track" style="margin-top:6px; height:4px;">
+            <div class="progress-fill" id="xpBar"></div>
+          </div>
+          <div class="hud-row hud-sub" style="margin-top:7px;">
+            <span id="hudStreak">&#128293; 0 streak</span>
+            <span id="hudToday">0/3 today</span>
+          </div>
+        </div>
+
+        <div class="sandbox-row">
+          <span class="sandbox-label">&gt;_ Python sandbox</span>
+          <span class="runner-pill offline" id="runnerStatus">CHECKING</span>
+        </div>
+
+        <a class="back-link" href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Back to site
+        </a>
       </div>
     </aside>
 
-    <main class="main">
-      <div class="top-mobile-bar">
-        <button class="btn" id="menuBtn">Menu</button>
-        <strong>MythicMastery AI</strong>
-      </div>
-      <div id="workspace"></div>
-    </main>
+    <div class="studio-shell-main">
+      <header class="studio-topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="menuBtn" aria-label="Open curriculum menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            Menu
+          </button>
+          <nav class="studio-breadcrumb" id="studioBreadcrumb" aria-label="Breadcrumb">
+            <span>AI Lab</span>
+            <span class="bc-sep">&rsaquo;</span>
+            <strong>Studio</strong>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-search" id="paletteBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Search lessons</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button class="topbar-icon-btn" id="themeBtn" type="button" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button class="topbar-icon-btn" id="helpBtn" type="button" title="Keyboard shortcuts &amp; XP guide" aria-label="Help">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 4"/><circle cx="12" cy="17.5" r=".7" fill="currentColor"/></svg>
+          </button>
+          <button class="topbar-avatar-btn" id="llmSettingsBtn" type="button" title="AI Mentor &amp; Provider Settings" aria-label="AI Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div id="workspace"></div>
+      </main>
+    </div>
   </div>
 
-  <script src="vendor/pdfjs/pdf.min.js?v=20261205f"></script>
-  <script src="pdf-viewer.js?v=20261205f"></script>
-  <script src="data_bridge.js?v=20261205f"></script>
-  <script src="data_labs.js?v=20261205f"></script>
-  <script src="data_early_labs.js?v=20261205f"></script>
-  <script src="data_cheatsheet.js?v=20261205f"></script>
-  <script src="data_papers.js?v=20261205f"></script>
-  <script src="llm.js?v=20261205f"></script>
-  <script src="app.js?v=20261205f"></script>
+  <script src="vendor/pdfjs/pdf.min.js?v=20261205g"></script>
+  <script src="pdf-viewer.js?v=20261205g"></script>
+  <script src="data_bridge.js?v=20261205g"></script>
+  <script src="data_labs.js?v=20261205g"></script>
+  <script src="data_early_labs.js?v=20261205g"></script>
+  <script src="data_cheatsheet.js?v=20261205g"></script>
+  <script src="data_papers.js?v=20261205g"></script>
+  <script src="llm.js?v=20261205g"></script>
+  <script src="app.js?v=20261205g"></script>
 </body>
 </html>
