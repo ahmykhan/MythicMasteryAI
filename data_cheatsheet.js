@@ -58,7 +58,7 @@ X_test = scaler.transform(X_test)
   ],
 
   classicalMatrix: [
-    ["Lab 1 & §8.1 Slicing", "planets[1:-1], planets[-3:], set(x), tuple return", "int(100.05) truncates; 22 // 8 = 2; set() removes duplicates"],
+    ["Lab 1 & Part 8.1 Slicing", "planets[1:-1], planets[-3:], set(x), tuple return", "int(100.05) truncates; 22 // 8 = 2; set() removes duplicates"],
     ["Lab 2 EDA & Viz", "df.describe(), df.groupby(), plt.bar/hist/scatter", "Label title, xlabel, ylabel; compute mean/median/mode/range"],
     ["Lab 3 Blind Search", "BFS=deque, DFS=stack, UCS=heapq(g), IDS=DLS(0..d)", "Track visited & expanded count; Node.__lt__ prevents heapq tie crash"],
     ["Lab 4 Informed Search", "GBFS: f=h(n); A*: f=g(n)+h(n), Manhattan |dx|+|dy|", "Admissible h(n) guarantees A* optimality; store parents for path"],
@@ -154,12 +154,12 @@ window.LAB_PARSER_PATTERNS = [
   },
   {
     id: "python-basics-slicing",
-    name: "Python Basics & §8.1 List Indexing/Slicing (Lab 1)",
+    name: "Python Basics & Part 8.1 List Indexing/Slicing (Lab 1)",
     keywords: ["slicing", "indexing", "planets", "typecast", "list comprehension", "tuple", "dictionary", "prime", "gpa", "menu-driven"],
     bridge: ["bridge-1", "bridge-2"],
     relatedLab: "lab-1",
     imports: "# Pure Python stdlib (no extra imports required)",
-    snippet: "# §8.1 Negative indexing & slicing:\nfirst_three, middle, last_three = items[:3], items[1:-1], items[-3:]\nunique = set(values)\nsummary = (max(unique), min(unique), sum(unique) / len(unique))"
+    snippet: "# Part 8.1 Negative indexing & slicing:\nfirst_three, middle, last_three = items[:3], items[1:-1], items[-3:]\nunique = set(values)\nsummary = (max(unique), min(unique), sum(unique) / len(unique))"
   },
   {
     id: "eda-pandas-viz",

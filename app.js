@@ -1253,9 +1253,10 @@ AL-2002 CONTEXT:
       </div>
       <div class="tabs">
         <button class="tab-btn ${tab === "learn" ? "active" : ""}" data-tab="learn">1. Learn from Basics</button>
-        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">2. Exam Concept Quiz</button>
-        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">3. Fill-in-the-Blank Drill</button>
-        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">4. Write Full Code (Exam Lab)</button>
+        <button class="tab-btn ${tab === "paper" ? "active" : ""}" data-tab="paper">2. Question Paper &amp; Guide</button>
+        <button class="tab-btn ${tab === "quiz" ? "active" : ""}" data-tab="quiz">3. Exam Concept Quiz</button>
+        <button class="tab-btn ${tab === "drill" ? "active" : ""}" data-tab="drill">4. Fill-in-the-Blank Drill</button>
+        <button class="tab-btn ${tab === "code" ? "active" : ""}" data-tab="code">5. Write Full Code</button>
       </div>
       <div id="tabBody"></div>
     `;
@@ -1305,6 +1306,8 @@ AL-2002 CONTEXT:
         saveState();
         renderWorkspace();
       };
+    } else if (tab === "paper") {
+      renderPaperTab(body, mod);
     } else if (tab === "quiz") {
       renderQuizTab(body, mod.id, mod.quiz);
     } else if (tab === "drill") {
@@ -1312,6 +1315,73 @@ AL-2002 CONTEXT:
     } else if (tab === "code") {
       renderCodeLabTab(body, mod.id, mod.exercises, true);
     }
+  }
+
+  function renderPaperTab(container, mod) {
+    const paper = (window.LAB_PAPERS && window.LAB_PAPERS[mod.id]) || null;
+    if (!paper) {
+      container.innerHTML = `
+        <div class="card">
+          <h3>Question Paper</h3>
+          <p class="module-sub">Use the <strong>Write Full Code</strong> tab to view all exercise specifications for this module.</p>
+          <div class="btn-row"><button class="btn primary" id="goCodeFromPaper">Go to Code Exercises &rarr;</button></div>
+        </div>
+      `;
+      document.getElementById("goCodeFromPaper").onclick = () => {
+        currentView.tab = "code";
+        saveState();
+        renderWorkspace();
+      };
+      return;
+    }
+    const pdfHref = paper.pdfPage ? `papers/AL2002_Manuals_Quizzes_Mid.pdf#page=${paper.pdfPage}` : null;
+    container.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div class="badge-row" style="margin-bottom:6px;">
+              <span class="badge">Original Specification</span>
+              <span class="badge teal">${esc(paper.source)}</span>
+            </div>
+            <h3 style="margin:0;">${esc(paper.title)}</h3>
+          </div>
+          ${pdfHref ? `
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="btn primary" href="${pdfHref}" target="_blank" rel="noopener">Open Original PDF (Page ${paper.pdfPage})</a>
+              <a class="btn" href="papers/AL2002_Manuals_Quizzes_Mid.pdf" download>Download Full PDF</a>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+
+      ${paper.questions.map((q) => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <h3 style="margin:0;">${esc(q.label)}</h3>
+            ${q.meta ? `<span class="badge">${esc(q.meta)}</span>` : ""}
+          </div>
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-muted); margin-top:8px;">Original Question Paper / Task Requirements</div>
+          <pre class="paper-pre">${esc(q.statement)}</pre>
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--amber); margin-bottom:6px;">Detailed Walkthrough &amp; Why It Works</div>
+          <div class="paper-explain">${esc(q.explanation)}</div>
+        </div>
+      `).join("")}
+
+      <div class="btn-row">
+        <button class="btn primary" id="paperToCodeBtn">Open Code Editor &rarr;</button>
+        <button class="btn" id="paperToQuizBtn">Practice Concept Quiz</button>
+      </div>
+    `;
+    document.getElementById("paperToCodeBtn").onclick = () => {
+      currentView.tab = "code";
+      saveState();
+      renderWorkspace();
+    };
+    document.getElementById("paperToQuizBtn").onclick = () => {
+      currentView.tab = "quiz";
+      saveState();
+      renderWorkspace();
+    };
   }
 
   /* ==================== SHARED QUIZ TAB ==================== */
@@ -1644,6 +1714,7 @@ pd.DataFrame({
     const draftKey = `${moduleId}:${ex.id || "main"}`;
     const initialCode = state.codeDrafts[draftKey] ?? ex.starter;
     const synth = getSyntheticHelper(ex.id);
+    const paper = isLab && window.LAB_PAPERS && window.LAB_PAPERS[moduleId];
 
     container.innerHTML = `
       ${exercises.length > 1 ? `
@@ -1656,11 +1727,26 @@ pd.DataFrame({
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h3 style="margin:0;">${esc(ex.title)}</h3>
-          <label style="font-size:12.5px; color:var(--text-muted); cursor:pointer;">
-            <input type="checkbox" id="examModeToggle" /> Exam Mode (Hide Blueprint Hints)
-          </label>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            ${paper && paper.pdfPage ? `<a class="btn" href="papers/AL2002_Manuals_Quizzes_Mid.pdf#page=${paper.pdfPage}" target="_blank" rel="noopener">Open PDF (p.${paper.pdfPage})</a>` : ""}
+            <label style="font-size:12.5px; color:var(--text-muted); cursor:pointer;">
+              <input type="checkbox" id="examModeToggle" /> Exam Mode (Hide Blueprint Hints)
+            </label>
+          </div>
         </div>
         <p style="margin:10px 0 0;">${formatInline(ex.prompt)}</p>
+        ${paper ? `
+          <details class="paper-details">
+            <summary>View Full Original Question Paper &amp; Step-by-Step Walkthrough</summary>
+            ${paper.questions.map((pq) => `
+              <div style="margin-top:10px;">
+                <strong>${esc(pq.label)}</strong>
+                <pre class="paper-pre">${esc(pq.statement)}</pre>
+                <div class="paper-explain">${esc(pq.explanation)}</div>
+              </div>
+            `).join("")}
+          </details>
+        ` : ""}
       </div>
 
       <div class="split-grid">
@@ -2901,6 +2987,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
                   <p class="catalog-sub">${esc(mod.subtitle || "")}</p>
                   <div class="catalog-actions">
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:learn">Learn</button>
+                    ${type === "lab" ? `<button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:paper">Paper</button>` : ""}
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:quiz">Quiz (${(mod.quiz || []).length})</button>
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:drill">Drill</button>
                     <button class="catalog-mini-btn" data-open-mod="${type}:${mod.id}:code">Code (${exCount})</button>
@@ -3128,7 +3215,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
     if (document.getElementById("helpModal")) return;
     const rows = [
       ["Ctrl / Cmd + K", "Search and jump to any lesson or tool"],
-      ["1 – 4", "Switch Learn / Quiz / Drill / Code tabs"],
+      ["1 – 5", "Switch Learn / Question Paper / Quiz / Drill / Code tabs"],
       ["Ctrl / Cmd + Enter", "Run code, or send a tutor message"],
       ["H", "Home dashboard"],
       ["T", "AI tutor"],
@@ -3350,9 +3437,11 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       goView({ type: "tutor" });
     } else if (e.key.toLowerCase() === "e") {
       goView({ type: "exam-sim", simIdx: currentView.simIdx || 0 });
-    } else if (["1", "2", "3", "4"].includes(e.key) && ["bridge", "lab", "custom"].includes(currentView.type)) {
-      const tabs = ["learn", "quiz", "drill", "code"];
-      currentView.tab = tabs[Number(e.key) - 1];
+    } else if (["1", "2", "3", "4", "5"].includes(e.key) && ["bridge", "lab", "custom"].includes(currentView.type)) {
+      const tabs = currentView.type === "lab" ? ["learn", "paper", "quiz", "drill", "code"] : ["learn", "quiz", "drill", "code"];
+      const pickedTab = tabs[Number(e.key) - 1];
+      if (!pickedTab) return;
+      currentView.tab = pickedTab;
       saveState();
       renderWorkspace();
       window.scrollTo(0, 0);
