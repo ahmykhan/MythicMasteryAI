@@ -866,6 +866,180 @@ AL-2002 CONTEXT:
     };
   }
 
+  /* ---------- Built-in offline Curriculum Tutor fallback ---------- */
+  function findModuleByQuery(query) {
+    const q = (query || "").toLowerCase();
+    const all = [...(window.LAB_MODULES || []), ...(window.BRIDGE_LESSONS || [])];
+    let best = null;
+    let bestScore = 0;
+    const words = q.split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    all.forEach((m) => {
+      const hay = [
+        m.id,
+        m.title,
+        m.subtitle,
+        (m.concepts || []).map((c) => c.heading + " " + (c.bullets || []).join(" ")).join(" "),
+        (m.exercises || []).map((e) => e.title + " " + e.prompt).join(" ")
+      ].join(" ").toLowerCase();
+      let s = 0;
+      words.forEach((w) => {
+        if (hay.includes(w)) s += (m.title.toLowerCase().includes(w) ? 3 : 1);
+      });
+      if (s > bestScore) {
+        bestScore = s;
+        best = m;
+      }
+    });
+    return bestScore >= 2 ? best : null;
+  }
+
+  function buildLocalTutorReply(userText, ctx, errMsg) {
+    const q = (userText || "").toLowerCase();
+    const matched = (!ctx || (!q.includes("current") && !q.includes("this") && findModuleByQuery(q)))
+      ? (findModuleByQuery(q) || (ctx && ctx.mod))
+      : (ctx && ctx.mod);
+    const mod = matched || (window.LAB_MODULES && window.LAB_MODULES[0]);
+    const paper = mod && window.LAB_PAPERS && window.LAB_PAPERS[mod.id];
+    const pq = paper && paper.questions && paper.questions[0];
+    const ex = (ctx && ctx.ex) || (mod && mod.exercises && mod.exercises[0]) || (mod && mod.examChallenge);
+    const draftKey = mod && ex ? `${mod.id}:${ex.id || "main"}` : null;
+    const userCode = draftKey ? (state.codeDrafts[draftKey] || "") : "";
+    const statusNote = errMsg
+      ? `> **Built-in AL-2002 Tutor active** *(Cloud Free AI endpoint returned: \`${errMsg.split("\n")[0].slice(0, 90)}\` — you can also add a free Groq/OpenRouter key in **AI Settings** for open-ended cloud chat).*`
+      : `> **Built-in AL-2002 Tutor**`;
+
+    if (/review|bug|fix|error|check my code/i.test(q) && ex) {
+      const rev = buildLocalCodeReview(mod ? mod.id : "lab", ex, userCode || (ex.starter || ""), lastRunError);
+      const lines = [statusNote, "", `### Code Review: ${ex.title}`, `**Score:** ${rev.score}/100 — ${rev.verdict}`, ""];
+      if (rev.passed.length) lines.push("**What works:**", ...rev.passed.map((p) => `- ${p}`), "");
+      if (rev.missing.length) lines.push("**Missing / needed for full marks:**", ...rev.missing.map((m) => `- ${m}`), "");
+      if (rev.bugs.length) lines.push("**Exam traps spotted:**", ...rev.bugs.map((b) => `- ${b}`), "");
+      if (ex.solution) lines.push("### Exam-Safe Reference Solution", "```python\n" + ex.solution + "\n```");
+      return lines.join("\n");
+    }
+
+    if (/quiz me|test me|practice question/i.test(q) && mod && Array.isArray(mod.quiz) && mod.quiz.length) {
+      const qs = mod.quiz.slice(0, 3);
+      return [
+        statusNote,
+        "",
+        `### Quick Exam Quiz — ${mod.title}`,
+        "Reply with your answers (`1A, 2C, 3B`) or practice interactively in the **Exam Concept Quiz** tab:",
+        "",
+        ...qs.map((item, i) => `**Q${i + 1}.** ${item.q}\n` + item.options.map((o, oi) => `- **${String.fromCharCode(65 + oi)})** ${o}`).join("\n"))
+      ].join("\n\n");
+    }
+
+    if (/trap|mistake|theory|pitfall/i.test(q)) {
+      const trap = pq && pq.trapPair;
+      const lines = [statusNote, "", `### Exam Traps — ${mod ? mod.title : "AL-2002 Finals"}`];
+      if (trap) {
+        lines.push("**Don't write this:**\n```python\n" + trap.bad + "\n```");
+        lines.push("**Write this instead:**\n```python\n" + trap.good + "\n```");
+      }
+      if (window.CHEATSHEET_DATA && window.CHEATSHEET_DATA.commonMistakes) {
+        lines.push("### Top Universal Final Traps");
+        window.CHEATSHEET_DATA.commonMistakes.slice(0, 3).forEach((m) => {
+          lines.push(`- **${m.title}**`);
+        });
+      }
+      return lines.join("\n\n");
+    }
+
+    if (/full exam code|solution|write.*code/i.test(q) && ex && ex.solution) {
+      return [
+        statusNote,
+        "",
+        `### Complete Reference Code — ${ex.title}`,
+        ex.blueprint && ex.blueprint.length ? "**Blueprint steps:**\n" + ex.blueprint.map((b, i) => `${i + 1}. ${b}`).join("\n") : "",
+        "```python\n" + ex.solution + "\n```"
+      ].filter(Boolean).join("\n\n");
+    }
+
+    if (/analogy|intuition|like/i.test(q)) {
+      const lines = [statusNote, "", `### Intuition — ${mod ? mod.title : "AI Concept"}`];
+      if (pq && pq.intuition) lines.push(pq.intuition);
+      else if (mod && mod.analogy) lines.push(`**Think of it like:** ${mod.analogy.known} -> ${mod.analogy.newIdea}`);
+      if (pq && Array.isArray(pq.dryRun) && pq.dryRun.length) {
+        lines.push("### Worked Example / Trace", ...pq.dryRun.map((d) => `- ${d}`));
+      }
+      if (ex && ex.solution) {
+        lines.push("### Starter Snippet", "```python\n" + ex.solution.split("\n").slice(0, 18).join("\n") + "\n```");
+      }
+      return lines.join("\n\n");
+    }
+
+    // Default clear basics walkthrough tailored to matched module
+    const parts = [statusNote, "", `### ${mod ? mod.title : "AL-2002 Study Guide"}`];
+    if (pq && pq.intuition) parts.push(`**Mental Model:** ${pq.intuition}`);
+    if (pq && Array.isArray(pq.parts) && pq.parts.length) {
+      parts.push("**Multi-Part Breakdown:**\n" + pq.parts.map((p, i) => `${i + 1}. ${p}`).join("\n"));
+    } else if (mod && Array.isArray(mod.concepts) && mod.concepts[0] && mod.concepts[0].bullets) {
+      parts.push("**Core Steps:**\n" + mod.concepts[0].bullets.slice(0, 5).map((b) => `- ${b.replace(/\*\*/g, "")}`).join("\n"));
+    }
+    if (pq && Array.isArray(pq.dryRun) && pq.dryRun.length) {
+      parts.push("**Step-by-Step Trace:**\n" + pq.dryRun.map((d) => `- ${d}`).join("\n"));
+    }
+    if (ex && ex.blueprint && ex.blueprint.length) {
+      parts.push("**Exam Coding Checklist:**\n" + ex.blueprint.map((b, i) => `${i + 1}. ${b}`).join("\n"));
+    }
+    return parts.join("\n\n");
+  }
+
+  function buildLocalCodeReview(moduleId, ex, code, errMsg) {
+    const src = code || "";
+    const passed = [];
+    const missing = [];
+    const bugs = [];
+    const rules = Array.isArray(ex.rubric) ? ex.rubric : [];
+    rules.forEach((r) => {
+      let ok = false;
+      try {
+        ok = r.regex ? new RegExp(r.regex, "m").test(src) : true;
+      } catch (e) {
+        ok = false;
+      }
+      if (ok) passed.push(r.label);
+      else missing.push(r.label);
+    });
+    // Common AL-2002 static traps
+    if (/StandardScaler|MinMaxScaler/.test(src) && /train_test_split/.test(src)) {
+      const idxScale = src.indexOf("fit_transform(");
+      const idxSplit = src.indexOf("train_test_split(");
+      if (idxScale >= 0 && idxSplit >= 0 && idxScale < idxSplit) {
+        bugs.push("Data leakage: fit_transform() appears BEFORE train_test_split(). Split first, then fit scaler ONLY on X_train!");
+      }
+    }
+    if (/CrossEntropyLoss/.test(src) && /softmax/i.test(src) && /def forward/.test(src)) {
+      bugs.push("PyTorch CrossEntropyLoss already applies LogSoftmax internally — return raw logits from forward(), NOT softmax().");
+    }
+    if (/heapq\.heappush/.test(src) && /class\s+Node/.test(src) && !/__lt__/.test(src)) {
+      bugs.push("Node class used with heapq is missing __lt__(self, other) — ties will raise TypeError.");
+    }
+    if (/SVC\(/.test(src) && /voting\s*=\s*['"]soft['"]|predict_proba/.test(src) && !/probability\s*=\s*True/.test(src)) {
+      bugs.push("SVC requires probability=True for soft voting / predict_proba().");
+    }
+    if (errMsg) bugs.push("Last Python error: " + errMsg.split("\n").slice(-1)[0]);
+
+    const total = rules.length || 1;
+    let score = Math.round((passed.length / total) * 100) - bugs.length * 10;
+    score = Math.max(0, Math.min(100, score));
+    const verdict = score >= 85
+      ? "Exam-ready! Strong coverage (local static & rubric check)."
+      : score >= 50
+        ? "Good start — fill in the missing rubric items below."
+        : "Needs core exam steps — see Missing items & Reference Code.";
+    return {
+      score,
+      verdict,
+      passed,
+      missing,
+      bugs,
+      feedback: "Evaluated locally using the AL-2002 rubric & common-trap analyzer (cloud AI endpoint was unavailable).",
+      improved_code: ex.solution || ""
+    };
+  }
+
   /* ---------- Tutor view ---------- */
   function renderTutorView() {
     const ws = document.getElementById("workspace");
@@ -999,8 +1173,10 @@ AL-2002 CONTEXT:
         body.innerHTML = mdToHtml(full);
         attachCopyButtons(bubble);
       } catch (e) {
-        assistant.content = "**Error:** " + e.message;
-        bubble.querySelector(".chat-body").innerHTML = mdToHtml(assistant.content);
+        const fallback = buildLocalTutorReply(content, currentContextModule(), e && e.message);
+        assistant.content = fallback;
+        bubble.querySelector(".chat-body").innerHTML = mdToHtml(fallback);
+        attachCopyButtons(bubble);
       } finally {
         llmBusy = false;
         saveState();
@@ -1079,7 +1255,13 @@ AL-2002 CONTEXT:
     ].join("\n");
 
     try {
-      const data = await window.LLM.json(prompt, { temperature: 0.15, task: "review" });
+      let data;
+      try {
+        data = await window.LLM.json(prompt, { temperature: 0.15, task: "review" });
+      } catch (cloudErr) {
+        data = buildLocalCodeReview(moduleId, ex, code, lastRunError);
+        data.feedback = `Cloud AI review unavailable (${cloudErr.message.slice(0, 80)}). ` + data.feedback;
+      }
       const score = Math.max(0, Math.min(100, Number(data.score) || 0));
       const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
       const passed = arr(data.passed);
@@ -1200,7 +1382,7 @@ AL-2002 CONTEXT:
         ${mod.sections.map((s) => `
           <div class="card">
             <h3>${esc(s.heading)}</h3>
-            ${s.bullets ? `<ul class="bullets">${s.bullets.map((b) => `<li>${formatInline(b)}</li>`).join("")}</ul>` : ""}
+            ${s.bullets ? `<ol class="concept-list">${s.bullets.map((b, bi) => `<li class="concept-item"><span class="concept-num">${bi + 1}</span><div>${formatInline(b)}</div></li>`).join("")}</ol>` : ""}
             ${s.code ? renderCodeBlock(s.code) : ""}
           </div>
         `).join("")}
@@ -1281,13 +1463,23 @@ AL-2002 CONTEXT:
     if (tab === "learn") {
       let html = "";
       const concepts = Array.isArray(mod.concepts) ? mod.concepts : [];
+      const paperInfo = window.LAB_PAPERS && window.LAB_PAPERS[mod.id];
+      const firstIntuition = paperInfo && paperInfo.questions && paperInfo.questions[0] && paperInfo.questions[0].intuition;
+      if (firstIntuition) {
+        html += `
+          <div class="guide-block guide-analogy" style="margin-bottom:16px;">
+            <span class="guide-pill">Intuition First · Think of it like...</span>
+            <div style="font-size:14.5px; line-height:1.68; color:var(--text);">${esc(firstIntuition)}</div>
+          </div>
+        `;
+      }
       if (mod.playground) {
         html += `<div id="playgroundMount"></div>`;
       }
       html += concepts.map((c) => `
         <div class="card">
           <h3>${esc(c.heading)}</h3>
-          ${c.bullets ? `<ul class="bullets">${c.bullets.map((b) => `<li>${formatInline(b)}</li>`).join("")}</ul>` : ""}
+          ${c.bullets ? `<ol class="concept-list">${c.bullets.map((b, bi) => `<li class="concept-item"><span class="concept-num">${bi + 1}</span><div>${formatInline(b)}</div></li>`).join("")}</ol>` : ""}
           ${c.table ? `
             <table class="data-table">
               <thead><tr>${c.table.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
@@ -1317,6 +1509,57 @@ AL-2002 CONTEXT:
     }
   }
 
+  function renderPaperQuestionGuide(q, openSpec) {
+    return `
+      <div class="paper-guide-grid">
+        ${q.intuition ? `
+          <div class="guide-block guide-analogy">
+            <span class="guide-pill">Intuition First · Think of it like...</span>
+            <div style="font-size:14.2px; line-height:1.68; color:var(--text);">${esc(q.intuition)}</div>
+          </div>
+        ` : ""}
+        ${Array.isArray(q.parts) && q.parts.length ? `
+          <div class="guide-block">
+            <span class="guide-pill">Full-Length Multi-Part Breakdown (${q.parts.length} parts)</span>
+            <ol class="concept-list" style="margin-top:4px;">
+              ${q.parts.map((pt, idx) => `<li class="concept-item"><span class="concept-num">${idx + 1}</span><div>${esc(pt)}</div></li>`).join("")}
+            </ol>
+          </div>
+        ` : ""}
+        ${Array.isArray(q.dryRun) && q.dryRun.length ? `
+          <div class="guide-block guide-trace">
+            <span class="guide-pill">Step-by-Step Visual Trace</span>
+            <ol class="concept-list" style="margin-top:4px;">
+              ${q.dryRun.map((step, idx) => `<li class="concept-item"><span class="concept-num">${idx + 1}</span><div>${esc(step)}</div></li>`).join("")}
+            </ol>
+          </div>
+        ` : ""}
+        ${q.trapPair ? `
+          <div class="analogy-grid" style="margin-top:2px;">
+            <div class="analogy-box trap-bad">
+              <div class="analogy-label" style="color:var(--red);">Avoid This Exam Trap</div>
+              <pre class="code-block">${esc(q.trapPair.bad)}</pre>
+            </div>
+            <div class="analogy-box trap-good">
+              <div class="analogy-label" style="color:var(--green);">Write This Safe Pattern</div>
+              <pre class="code-block">${esc(q.trapPair.good)}</pre>
+            </div>
+          </div>
+        ` : ""}
+        ${q.explanation ? `
+          <div class="guide-block guide-walk">
+            <span class="guide-pill">Exam Takeaway</span>
+            <div class="paper-explain">${esc(q.explanation)}</div>
+          </div>
+        ` : ""}
+      </div>
+      <details class="paper-details" ${openSpec ? "open" : ""}>
+        <summary>View Original Question Paper / Verbatim Task Spec</summary>
+        <pre class="paper-pre">${esc(q.statement)}</pre>
+      </details>
+    `;
+  }
+
   function renderPaperTab(container, mod) {
     const paper = (window.LAB_PAPERS && window.LAB_PAPERS[mod.id]) || null;
     if (!paper) {
@@ -1335,6 +1578,7 @@ AL-2002 CONTEXT:
       return;
     }
     const pdfHref = paper.pdfPage ? `papers/AL2002_Manuals_Quizzes_Mid.pdf#page=${paper.pdfPage}` : null;
+    const hasMultiPart = paper.questions.some((q) => Array.isArray(q.parts) && q.parts.length >= 3);
     container.innerHTML = `
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
@@ -1342,6 +1586,7 @@ AL-2002 CONTEXT:
             <div class="badge-row" style="margin-bottom:6px;">
               <span class="badge">Original Specification</span>
               <span class="badge teal">${esc(paper.source)}</span>
+              ${hasMultiPart ? `<span class="badge">Full-Length Multi-Part Breakdown</span>` : ""}
             </div>
             <h3 style="margin:0;">${esc(paper.title)}</h3>
           </div>
@@ -1356,14 +1601,11 @@ AL-2002 CONTEXT:
 
       ${paper.questions.map((q) => `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <h3 style="margin:0;">${esc(q.label)}</h3>
             ${q.meta ? `<span class="badge">${esc(q.meta)}</span>` : ""}
           </div>
-          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-muted); margin-top:8px;">Original Question Paper / Task Requirements</div>
-          <pre class="paper-pre">${esc(q.statement)}</pre>
-          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--amber); margin-bottom:6px;">Detailed Walkthrough &amp; Why It Works</div>
-          <div class="paper-explain">${esc(q.explanation)}</div>
+          ${renderPaperQuestionGuide(q, false)}
         </div>
       `).join("")}
 
@@ -1715,6 +1957,7 @@ pd.DataFrame({
     const initialCode = state.codeDrafts[draftKey] ?? ex.starter;
     const synth = getSyntheticHelper(ex.id);
     const paper = isLab && window.LAB_PAPERS && window.LAB_PAPERS[moduleId];
+    const isFullLength = isFullLengthExercise(ex);
 
     container.innerHTML = `
       ${exercises.length > 1 ? `
@@ -1726,7 +1969,10 @@ pd.DataFrame({
       ` : ""}
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3 style="margin:0;">${esc(ex.title)}</h3>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin:0;">${esc(ex.title)}</h3>
+            ${isFullLength ? `<span class="badge teal">Full-Length Multi-Part Question</span>` : ""}
+          </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             ${paper && paper.pdfPage ? `<a class="btn" href="papers/AL2002_Manuals_Quizzes_Mid.pdf#page=${paper.pdfPage}" target="_blank" rel="noopener">Open PDF (p.${paper.pdfPage})</a>` : ""}
             <label style="font-size:12.5px; color:var(--text-muted); cursor:pointer;">
@@ -1737,12 +1983,11 @@ pd.DataFrame({
         <p style="margin:10px 0 0;">${formatInline(ex.prompt)}</p>
         ${paper ? `
           <details class="paper-details">
-            <summary>View Full Original Question Paper &amp; Step-by-Step Walkthrough</summary>
+            <summary>View Full Question Paper Guide, Visual Trace &amp; Trap Fixes</summary>
             ${paper.questions.map((pq) => `
-              <div style="margin-top:10px;">
-                <strong>${esc(pq.label)}</strong>
-                <pre class="paper-pre">${esc(pq.statement)}</pre>
-                <div class="paper-explain">${esc(pq.explanation)}</div>
+              <div style="margin-top:12px;">
+                <strong style="display:block; margin-bottom:6px;">${esc(pq.label)}</strong>
+                ${renderPaperQuestionGuide(pq, false)}
               </div>
             `).join("")}
           </details>
@@ -2644,6 +2889,13 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
   }
 
   /* ==================== FINAL EXAM SIMULATOR ==================== */
+  function isFullLengthExercise(ex) {
+    if (!ex) return false;
+    const text = (ex.title || "") + " " + (ex.prompt || "");
+    return (Array.isArray(ex.blueprint) && ex.blueprint.length >= 5) ||
+      /full-length|parts\s+[a-z]|q1[\s–-]|tasks\s+1|end-to-end|menu|25 marks|6-step/i.test(text);
+  }
+
   function renderExamSimView() {
     const ws = document.getElementById("workspace");
     const allExercises = [];
@@ -2654,16 +2906,24 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
           : /^(mid-exam|quiz-)/.test(lab.id)
             ? "exams"
             : "early";
-        allExercises.push({ labId: lab.id, labBadge: lab.badge.split("•")[0].trim(), group, ex });
+        allExercises.push({
+          labId: lab.id,
+          labBadge: lab.badge.split("•")[0].trim(),
+          group,
+          fullLength: isFullLengthExercise(ex),
+          ex
+        });
       });
     });
 
+    const fullCount = allExercises.filter((it) => it.fullLength).length;
     const pickedIdx = Math.min(currentView.simIdx || 0, Math.max(0, allExercises.length - 1));
-    const item = allExercises[pickedIdx];
     const simFilter = currentView.simGroup || "all";
     const visibleItems = allExercises
       .map((it, idx) => ({ it, idx }))
-      .filter(({ it }) => simFilter === "all" || it.group === simFilter);
+      .filter(({ it }) => simFilter === "all" || (simFilter === "full" ? it.fullLength : it.group === simFilter));
+    const activeVisible = visibleItems.some((v) => v.idx === pickedIdx) ? pickedIdx : (visibleItems[0] ? visibleItems[0].idx : pickedIdx);
+    const item = allExercises[activeVisible];
 
     const fmtTime = (s) => {
       const m = String(Math.floor(s / 60)).padStart(2, "0");
@@ -2675,17 +2935,18 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       <div class="module-header">
         <div class="badge-row">
           <span class="badge">Final Exam Full-Code Simulator</span>
-          <span class="badge teal">${allExercises.length} Official Exam Questions (Labs 1–14, Mid &amp; Quizzes)</span>
+          <span class="badge teal">${allExercises.length} Official Exam Questions · ${fullCount} Full-Length Multi-Part</span>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
             <h1 class="module-title">Timed Full-Length Coding Practice</h1>
-            <p class="module-sub">Pick a random question, start the 25-minute timer, write the entire Python script from scratch without peeking, and grade it!</p>
+            <p class="module-sub">Pick a full-length final or quiz problem, start the 45m or 25m timer, write the complete multi-part script from scratch, and grade every step!</p>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="timer-badge" id="examTimerText">${fmtTime(examTimer.seconds)}</span>
             <button class="btn primary" id="toggleTimerBtn">${examTimer.running ? "Pause" : "Start Timer"}</button>
-            <button class="btn" id="resetTimerBtn">Reset 25m</button>
+            <button class="btn" id="resetTimerBtn">25m</button>
+            <button class="btn" id="resetTimer45Btn">45m Final</button>
             <button class="btn teal" id="randomExBtn">Random Question</button>
           </div>
         </div>
@@ -2695,6 +2956,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
         <span>Filter</span>
         ${[
           ["all", `All (${allExercises.length})`],
+          ["full", `Full-Length Finals (${fullCount})`],
           ["early", "Labs 1–8.1"],
           ["exams", "Mid & Quizzes 1–3"],
           ["later", "Labs 10–14"]
@@ -2703,7 +2965,7 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
 
       <div class="ex-pills">
         ${visibleItems.map(({ it, idx }) => `
-          <button class="ex-pill ${idx === pickedIdx ? "active" : ""}" data-sim="${idx}">
+          <button class="ex-pill ${idx === activeVisible ? "active" : ""}" data-sim="${idx}">
             ${esc(it.labBadge)} • ${esc(it.ex.title.split(":")[0])}
           </button>
         `).join("")}
@@ -2728,7 +2990,8 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
     });
 
     document.getElementById("randomExBtn").onclick = () => {
-      currentView.simIdx = Math.floor(Math.random() * allExercises.length);
+      const pool = visibleItems.length ? visibleItems : allExercises.map((it, idx) => ({ it, idx }));
+      currentView.simIdx = pool[Math.floor(Math.random() * pool.length)].idx;
       saveState();
       renderExamSimView();
     };
@@ -2755,6 +3018,17 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
       document.getElementById("examTimerText").textContent = fmtTime(examTimer.seconds);
       document.getElementById("toggleTimerBtn").textContent = "Start Timer";
     };
+
+    const reset45Btn = document.getElementById("resetTimer45Btn");
+    if (reset45Btn) {
+      reset45Btn.onclick = () => {
+        clearInterval(examTimer.intervalId);
+        examTimer.running = false;
+        examTimer.seconds = 45 * 60;
+        document.getElementById("examTimerText").textContent = fmtTime(examTimer.seconds);
+        document.getElementById("toggleTimerBtn").textContent = "Start Timer";
+      };
+    }
 
     renderCodeLabTab(document.getElementById("simMount"), item.labId, [item.ex], true);
   }
@@ -2822,11 +3096,11 @@ Also compare with a Soft VotingClassifier combining LogisticRegression, RandomFo
           <div style="margin-bottom:14px;">
             <strong>${esc(m.title)}</strong>
             <div class="analogy-grid" style="margin-top:6px; margin-bottom:0;">
-              <div class="analogy-box" style="border-left:4px solid var(--red);">
+              <div class="analogy-box trap-bad">
                 <div class="analogy-label" style="color:var(--red);">Don't Write This</div>
                 <pre class="code-block">${esc(m.bad)}</pre>
               </div>
-              <div class="analogy-box" style="border-left:4px solid var(--green);">
+              <div class="analogy-box trap-good">
                 <div class="analogy-label" style="color:var(--green);">Write This Instead</div>
                 <pre class="code-block">${esc(m.good)}</pre>
               </div>

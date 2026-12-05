@@ -3,6 +3,7 @@ import http.server
 import io
 import json
 import os
+import re
 import socketserver
 import subprocess
 import sys
@@ -241,9 +242,17 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
         headers["X-Title"] = "AI Lab Mastery Studio"
         return headers
 
-    def _open_llm(self, url, headers, body_bytes):
+    def _open_llm(self, url, headers, body_bytes, timeout=60):
         req = urllib.request.Request(url, data=body_bytes, headers=headers, method="POST")
-        return urllib.request.urlopen(req, timeout=180)
+        return urllib.request.urlopen(req, timeout=timeout)
+
+    def _clean_err(self, raw):
+        s = (raw or "").strip()
+        if re.search(r"<!doctype|<html|<head|<title", s, re.I):
+            m = re.search(r"<title[^>]*>(.*?)</title>", s, re.I | re.S)
+            title = re.sub(r"\s+", " ", m.group(1)).strip() if m else "Upstream gateway error"
+            return title + " (external provider gateway error)"
+        return s[:1200]
 
     def _proxy_llm(self, payload):
         base_url = payload.get("baseUrl", "")
@@ -284,22 +293,21 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
         resp = None
         try:
             try:
-                resp = self._open_llm(url, headers, build(json_mode))
+                resp = self._open_llm(url, headers, build(json_mode), timeout=45)
             except urllib.error.HTTPError as e:
-                detail = e.read().decode("utf-8", errors="replace")[:2000]
-                # Some OpenAI-compatible servers reject response_format; retry once without it.
+                detail = self._clean_err(e.read().decode("utf-8", errors="replace"))
                 if json_mode and e.code == 400 and "response_format" in detail:
                     try:
-                        resp = self._open_llm(url, headers, build(False))
+                        resp = self._open_llm(url, headers, build(False), timeout=45)
                     except urllib.error.HTTPError as e2:
-                        detail2 = e2.read().decode("utf-8", errors="replace")[:2000]
-                        self._send_json({"error": "Provider returned HTTP %s" % e2.code, "detail": detail2}, 502)
+                        detail2 = self._clean_err(e2.read().decode("utf-8", errors="replace"))
+                        self._send_json({"error": "Provider returned HTTP %s" % e2.code, "detail": detail2}, e2.code if 400 <= e2.code < 600 else 502)
                         return
                 else:
-                    self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, 502)
+                    self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, e.code if 400 <= e.code < 600 else 502)
                     return
         except urllib.error.URLError as e:
-            self._send_json({"error": "Could not reach provider: %s" % e.reason, "detail": "Check the Base URL. For local models make sure Ollama/LM Studio is running."}, 502)
+            self._send_json({"error": "Could not reach provider: %s" % e.reason, "detail": "Check the Base URL or network access."}, 502)
             return
         except Exception as e:
             self._send_json({"error": "Could not reach provider: %s" % e}, 502)
@@ -362,8 +370,8 @@ class LabTrainerHandler(http.server.SimpleHTTPRequestHandler):
                     models.append(mid)
             self._send_json({"models": models})
         except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", errors="replace")[:1000]
-            self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, 502)
+            detail = self._clean_err(e.read().decode("utf-8", errors="replace"))
+            self._send_json({"error": "Provider returned HTTP %s" % e.code, "detail": detail}, e.code if 400 <= e.code < 600 else 502)
         except Exception as e:
             self._send_json({"error": "Could not list models: %s" % e}, 502)
 
